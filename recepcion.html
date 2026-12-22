@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recepción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* idea: panel del dueño con barra lateral; arriba lo urgente (solicitudes, ausencias), luego números y liquidación */
+:root{--fondo:#f1f0ec;--carta:#fff;--tinta:#16181b;--suave:#5f6368;--linea:#e2e0da;--rojo:#c9352a;--azul:#2d5da6;
+--ok:#1f7a4d;--ok-s:#e3f3ea;--av:#8a5a00;--av-s:#fdf0d5;--info-s:#e5edf8;--mal:#b3261e;--mal-s:#fbe7e5;--gris-s:#ecebe7;
+--titulo:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--texto:"Figtree",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--tinta);font:15px/1.5 var(--texto);display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+h1,h2{font-family:var(--titulo);text-transform:uppercase;letter-spacing:.01em;line-height:1;text-wrap:balance}
+h2{font-size:26px;margin-bottom:4px}
+.sub{color:var(--suave);font-size:14px;margin-bottom:14px}
+[hidden]{display:none!important}
+
+/* barra lateral */
+.lado{position:sticky;top:0;height:100dvh;background:var(--tinta);color:#fff;display:flex;flex-direction:column;gap:6px;padding:22px 14px}
+.marca{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.marca i{width:12px;height:40px;border-radius:4px;background:repeating-linear-gradient(-35deg,var(--rojo) 0 6px,#fff 6px 12px,var(--azul) 12px 18px,#fff 18px 24px)}
+.marca b{font:900 22px/1 var(--titulo);text-transform:uppercase}
+.marca small{display:block;color:#9aa0a6;font-size:12px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:11px 12px;color:#c8ccd1;font-weight:600;text-align:left}
+.nav button svg{width:20px;height:20px;flex:none}
+.nav button:hover{background:#ffffff12;color:#fff}
+.nav button[aria-current=page]{background:#fff;color:var(--tinta)}
+.nav .cuenta{margin-left:auto;background:var(--rojo);color:#fff;border-radius:99px;font-size:12px;padding:0 8px}
+.lado .pie{margin-top:auto;font-size:13px;color:#9aa0a6;padding:0 8px}
+.lado .pie a{color:#fff}
+
+/* contenido */
+main{padding:24px 28px 60px;min-width:0}
+.aviso{background:var(--av-s);color:var(--av);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.top h1{font-size:44px}
+.top p{color:var(--suave)}
+.seg{display:inline-flex;background:var(--carta);border:1px solid var(--linea);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 14px;font-weight:600;color:var(--suave)}
+.seg button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:2fr 1fr}
+.card{background:var(--carta);border:1px solid var(--linea);border-radius:16px;padding:20px;min-width:0}
+.kpi small{color:var(--suave);font-weight:600}
+.kpi b{display:block;overflow-wrap:anywhere;font:900 40px/1.1 var(--titulo);margin:4px 0;font-variant-numeric:tabular-nums}
+.delta{font-size:13px;font-weight:600;color:var(--suave)}
+.delta.sube{color:var(--ok)}
+.delta.baja{color:var(--mal)}
+.alerta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--mal-s);color:#6e1914;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.alerta.info{background:var(--info-s);color:#1d3d6e}
+.alerta b{flex:1;min-width:200px}
+.btn{color:var(--tinta);border:1.5px solid var(--tinta);background:var(--carta);border-radius:10px;padding:8px 14px;font-weight:700}
+.btn.negro{background:var(--tinta);color:#fff}
+.btn.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.btn.chico{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* gráficos */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:12px var(--texto);fill:var(--suave)}
+.chart .barra{fill:var(--azul)}
+.chart .barra.hoy{fill:var(--rojo)}
+.chart .barra:hover,.chart .barra:focus{opacity:.75;outline:none}
+.hb{display:grid;grid-template-columns:minmax(90px,140px) 1fr auto;align-items:center;gap:6px 10px;font-size:14px}
+.hb span{height:12px;border-radius:0 4px 4px 0;background:var(--azul);min-width:2px}
+.hb em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.calor{display:grid;grid-template-columns:36px repeat(12,minmax(0,1fr));gap:3px;font-size:11px;color:var(--suave)}
+.calor div{aspect-ratio:1.4;border-radius:3px}
+.calor .et{aspect-ratio:auto;display:flex;align-items:center}
+.calor .eh{aspect-ratio:auto;text-align:center}
+.leyenda{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--suave);margin-top:10px}
+.leyenda i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#f6e3e0,#c9352a)}
+.clave{display:flex;gap:14px;font-size:13px;color:var(--suave);margin-bottom:8px}
+.clave i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--tinta);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:pre-line}
+#tip b{font-size:15px}
+
+/* agenda */
+.dias{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.dias button{flex:none;width:64px;border:1.5px solid var(--linea);background:var(--carta);border-radius:12px;padding:8px 0;line-height:1.2;font-weight:600;font-size:12px;color:var(--suave)}
+.dias button b{display:block;font:900 22px var(--titulo);color:var(--tinta)}
+.dias button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.dias button[aria-pressed=true] b{color:#fff}
+.dias button.cerrado{background:var(--mal-s)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1.5px solid var(--linea);background:var(--carta);border-radius:99px;padding:6px 14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.resumen-dia{margin-left:auto;color:var(--suave);font-size:14px}
+.turno{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;background:var(--carta);border:1px solid var(--linea);border-left:5px solid var(--c,var(--linea));border-radius:14px;padding:12px 14px;margin-top:8px}
+.turno .h{font:900 22px/1 var(--titulo);white-space:nowrap;font-variant-numeric:tabular-nums}
+.turno .h small{display:block;font:500 12px var(--texto);color:var(--suave);margin-top:4px;white-space:normal}
+.turno .quien{min-width:0}
+.turno .quien b{font-size:16px}
+.turno .quien p{color:var(--suave);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turno .der{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.acciones{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-end}
+.acciones select{border:1.5px solid var(--linea);border-radius:10px;padding:5px 8px;background:var(--carta);font-size:13px;max-width:180px}
+.turno.final{padding:8px 14px;background:#fbfbf9}
+.turno.final .h{font-size:18px}
+.turno.final .h small{display:none}
+.turno.final .quien b{font-size:15px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px}
+.p-pendiente{background:var(--av-s);color:var(--av)}
+.p-confirmado{background:var(--info-s);color:#1d3d6e}
+.p-atendido{background:var(--ok-s);color:var(--ok)}
+.p-novino{background:var(--mal-s);color:var(--mal)}
+.p-cancelado{background:var(--gris-s);color:var(--suave)}
+.p-problema{background:var(--mal);color:#fff}
+.mas{position:relative}
+.mas summary{list-style:none;cursor:pointer;border:1.5px solid var(--linea);border-radius:10px;padding:3px 10px;font-weight:700;letter-spacing:.1em;color:var(--suave);background:var(--carta)}
+.mas summary::-webkit-details-marker{display:none}
+.mas[open] summary{border-color:var(--tinta);color:var(--tinta)}
+.mas .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;background:var(--carta);border:1px solid var(--linea);border-radius:12px;box-shadow:0 10px 24px #16181b22;padding:6px;min-width:160px;display:flex;flex-direction:column}
+.mas .menu button{background:none;border:0;text-align:left;padding:9px 10px;border-radius:8px;font-weight:600}
+.mas .menu button:hover{background:var(--fondo)}
+ol.hist{grid-column:2/-1;font-size:13px;color:var(--suave);margin:6px 0 0 18px}
+.grupo-t{font-weight:700;color:var(--suave);font-size:13px;margin:6px 0 -2px;text-transform:uppercase;letter-spacing:.05em}
+details.grupo{margin-top:14px}
+details.grupo>summary{cursor:pointer;font-weight:700;color:var(--suave);font-size:14px;padding:8px 0}
+details.hist ol{margin:6px 0 0 18px}
+.vacio{color:var(--suave);padding:24px;text-align:center;background:var(--carta);border:1px dashed var(--linea);border-radius:14px;margin-top:8px}
+form.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+form.fila label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--suave)}
+form.fila input,form.fila select{border:1.5px solid var(--linea);border-radius:10px;padding:8px 10px;background:var(--carta);color:var(--tinta);min-width:0}
+.msg{font-size:14px;font-weight:600;margin-top:10px}
+
+/* tablas */
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th{text-align:left;color:var(--suave);font-weight:600;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--linea);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--linea)}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:700;border:0}
+td input{width:90px;border:1.5px solid var(--linea);border-radius:8px;padding:5px 8px}
+.persona{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 18px var(--titulo);flex:none}
+.estado-hoy{font-size:13px;font-weight:600}
+
+.mini{grid-template-columns:1fr 1fr!important}
+/* hoy */
+.saludo{font-size:clamp(34px,6vw,52px)}
+.sillas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.silla{background:var(--tinta);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.silla::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}
+.silla .cab{display:flex;align-items:center;gap:12px}
+.silla .cab b{font-size:18px}
+.silla .est{margin-left:auto;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#ffffff1f}
+.silla .est.on{background:var(--ok);color:#fff}
+.silla .est.off{background:var(--mal);color:#fff}
+.silla .ahora{font:900 30px/1.05 var(--titulo);text-transform:uppercase}
+.silla .det{color:#b9bdc3;font-size:14px}
+.prog{height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c)}
+.silla .sig{border-top:1px solid #ffffff1f;padding-top:12px;font-size:14px;color:#d9dbde}
+.silla .pie2{display:flex;gap:16px;font-size:13px;color:#9aa0a6}
+.silla .pie2 b{color:#fff}
+.meta-barra{position:relative;height:14px;border-radius:7px;background:var(--gris-s);margin:12px 0 8px}
+.meta-barra i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--ok)}
+.meta-barra em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tinta)}
+.cifra{font:900 44px/1 var(--titulo);font-variant-numeric:tabular-nums}
+.hueco{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-top:8px}
+.hueco .q{flex:1;min-width:180px}
+.hueco .q p{color:var(--suave);font-size:13px}
+.hueco .si{color:var(--ok);font-weight:700}
+.cobro{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cobro input{width:96px;border:1.5px solid var(--linea);border-radius:10px;padding:5px 8px}
+
+.aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.rol{display:inline-flex;background:#fff;border:1px solid #e8d9b5;border-radius:10px;padding:2px}
+.rol button{border:0;background:none;border-radius:8px;padding:4px 12px;font-weight:700;font-size:13px;color:var(--av)}
+.rol button[aria-pressed=true]{background:var(--tinta);color:#fff}
+body.recepcion [data-dueno]{display:none!important}
+.llego{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:10px 20px;align-items:end;margin-bottom:16px;border:2px solid var(--tinta)}
+.llego #lOpciones{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.opcion{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:12px;padding:10px 12px}
+.opcion div{flex:1;min-width:0}
+.opcion b{display:block}
+.opcion small{color:var(--suave)}
+.opcion .ya{color:var(--ok);font-weight:700}
+.campo{border:1.5px solid var(--linea);border-radius:10px;padding:8px 10px;background:var(--carta)}
+.pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pager button{border:1.5px solid var(--linea);background:var(--carta);border-radius:10px;min-width:38px;padding:6px 10px;font-weight:700}
+.pager button[aria-current=page]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager span{color:var(--suave);font-size:13px;margin:0 6px}
+.cl-fila td{vertical-align:middle}
+.swatch{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;cursor:pointer}
+.switch input{appearance:none;width:38px;height:22px;border-radius:11px;background:#cfcdc6;position:relative;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:19px}
+td input[type=text],td select{border:1.5px solid var(--linea);border-radius:8px;padding:5px 8px;background:var(--carta);min-width:0}
+td input.nombre{width:150px}
+.btn.peligro{border-color:var(--mal);color:var(--mal)}
+.btn.peligro.seguro{background:var(--mal);color:#fff}
+tr.borrado td{opacity:.45}
+fieldset.incluye{border:0;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--suave)}
+fieldset.incluye span{display:flex;flex-wrap:wrap;gap:6px}
+fieldset.incluye label{flex-direction:row!important;align-items:center;gap:4px!important;border:1px solid var(--linea);border-radius:99px;padding:4px 10px;color:var(--tinta)!important;font-weight:500!important}
+/* mi negocio */
+.grid.neg{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);align-items:start}
+.vista-previa{position:sticky;top:16px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.campos label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--suave)}
+.campos label.ancho{grid-column:1/-1}
+.campos input{border:1.5px solid var(--linea);border-radius:10px;padding:9px 11px;background:var(--carta);color:var(--tinta);font-weight:500}
+.ayuda2{font-size:13px;color:var(--suave);margin-top:8px}
+.paletas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.paleta{border:2px solid var(--linea);border-radius:14px;padding:0;overflow:hidden;background:var(--carta);text-align:left}
+.paleta[aria-checked=true]{border-color:var(--tinta);box-shadow:0 0 0 3px #16181b22}
+.paleta .muestra{height:54px;display:flex;align-items:end;gap:5px;padding:8px}
+.paleta .muestra i{width:16px;height:16px;border-radius:50%;border:2px solid #fff6}
+.paleta span{display:block;padding:8px 10px;font-weight:700;font-size:13px}
+.detalles-op{display:flex;flex-wrap:wrap;gap:8px}
+.detalles-op label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--linea);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;background:var(--carta)}
+.detalles-op label:has(input:checked){border-color:var(--tinta);background:var(--tinta);color:#fff}
+.detalles-op input{accent-color:var(--tinta)}
+.mini-hero{border-radius:18px;overflow:hidden;color:#fff}
+.mini-hero .in{padding:22px 20px 18px}
+.mini-hero .ey{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.mini-hero h3{font:900 44px/.9 var(--titulo);text-transform:uppercase;margin:8px 0 10px;overflow-wrap:anywhere}
+.mini-hero h3 em{display:block;font-style:normal;color:transparent;-webkit-text-stroke:1.5px #fff}
+.mini-hero p{font-size:14px;opacity:.85}
+.mini-hero ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mini-hero li{border:1px solid #ffffff3a;border-radius:99px;padding:3px 10px;font-size:12px}
+.mini-hero .bt{display:inline-block;margin-top:14px;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px}
+.mini-hero .cin{padding:6px 12px;font:800 14px var(--titulo);letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+.mini-hero .ub{background:#fff;color:var(--tinta);padding:12px 14px;font-size:13px;border:1px solid var(--linea);border-top:0;border-radius:0 0 18px 18px}
+
+/* calendario */
+.vistaA{display:inline-flex}
+.cal{display:grid;background:var(--carta);border:1px solid var(--linea);border-radius:16px;overflow:auto;max-height:72vh;position:relative}
+.cal .cabeza{position:sticky;top:0;z-index:3;background:var(--carta);border-bottom:1px solid var(--linea);padding:10px;font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.cal .cabeza small{color:var(--suave);font-weight:500}
+.cal .horas{position:relative;border-right:1px solid var(--linea)}
+.cal .horas span{position:absolute;right:6px;font-size:11px;color:var(--suave);transform:translateY(-50%)}
+.cal .horas span:first-child{transform:none}
+.cal .col{position:relative;border-right:1px solid var(--linea);cursor:copy;min-width:150px;background:repeating-linear-gradient(var(--carta) 0 43px,#f4f3ef 43px 44px)}
+.cal .col:last-child{border-right:0}
+.bloque{position:absolute;left:4px;right:4px;border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;border:0;text-align:left;background:var(--cs);border-left:4px solid var(--c);color:var(--tinta)}
+.bloque b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bloque.atendido{background:#eef0ee;border-left-color:#8a958f;color:var(--suave)}
+.bloque.pendiente{background:var(--av-s);border:1.5px dashed var(--av)}
+.bloque.novino{background:repeating-linear-gradient(135deg,#fbe7e5 0 6px,#fff 6px 12px);border-left-color:var(--mal);color:var(--mal)}
+.bloque.problema{outline:2px solid var(--mal)}
+.ausencia{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,#e9e7e1 0 8px,#f6f5f1 8px 16px);color:var(--suave);font-size:12px;font-weight:600;padding:6px 8px;pointer-events:none}
+.linea-ahora{position:absolute;left:0;right:0;height:2px;background:var(--rojo);z-index:2;pointer-events:none}
+.linea-ahora::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rojo)}
+dialog#detalle{margin:auto;border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--fondo)}
+dialog#detalle::backdrop{background:#16181b99}
+dialog#detalle .turno{margin:0;border-radius:0 0 18px 18px}
+dialog#detalle header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--carta);border-radius:18px 18px 0 0}
+
+@media(max-width:1100px){.grid.neg{grid-template-columns:minmax(0,1fr)}.vista-previa{position:static;order:-1}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:860px){
+  body{grid-template-columns:minmax(0,1fr)}
+  .lado{position:fixed;z-index:20;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .marca,.lado .pie{display:none}
+  .nav{flex-direction:row;width:100%}
+  .nav button{flex:1;flex-direction:column;gap:2px;padding:7px 1px;font-size:10.5px;min-width:0;justify-content:center;position:relative}
+  .nav .cuenta{position:absolute;top:2px;right:14%;margin:0}
+  .cal .col{min-width:130px}
+  main{padding:18px 16px 100px}
+  .top h1{font-size:34px}
+  .g2{grid-template-columns:minmax(0,1fr)}
+  .turno{grid-template-columns:64px minmax(0,1fr) auto;gap:4px 10px}.turno .h{font-size:18px}
+  .turno .acciones{grid-column:2/-1;justify-content:flex-start;flex-wrap:wrap}
+  .turno.final{grid-template-columns:56px minmax(0,1fr) auto auto}.turno.final .acciones{grid-column:auto}
+  .mas .menu{right:auto;left:0}.turno.final .mas .menu{left:auto;right:0}
+}
+@media(max-width:620px){.campos{grid-template-columns:1fr}.llego{grid-template-columns:1fr}}
+@media(max-width:420px){.hb{grid-template-columns:minmax(70px,104px) minmax(40px,1fr) auto}.hb small{display:none}.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi b{font-size:30px}.card{padding:16px}}
+</style>
+</head>
+<body data-rol="recepcion">
+<aside class="lado">
+  <div class="marca"><i></i><div><b id="marcaN">La Esquina</b><small id="marcaRol">Panel del dueño</small></div></div>
+  <nav class="nav" aria-label="Secciones del panel">
+    <button data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoy</button>
+    <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda<span class="cuenta" id="nPend" hidden></span></button>
+    <button data-v="resumen" data-dueno><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Números</button>
+    <button data-v="barberos" data-dueno><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 19 3M16 16 5 3"/></svg>Barberos</button>
+    <button data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg>Clientes</button>
+    <button data-v="servicios" data-dueno><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Servicios</button>
+    <button data-v="negocio" data-dueno><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>Negocio</button>
+  </nav>
+  <div class="pie">Demo con datos de ejemplo.<br><a href="index.html">Ver la página del cliente</a><br><a href="recepcion.html" data-dueno>Abrir la recepción</a></div>
+</aside>
+
+<main>
+  <div class="aviso"><span>Recepción (demo): agenda del día, clientes que llegan sin turno y lista de espera. Lo que registrés aquí lo ve el dueño en su panel.</span></div>
+
+  <!-- HOY -->
+  <section class="vista" id="v-hoy">
+    <div class="top"><div><h1 class="saludo" id="hSaludo"></h1><p id="hFecha"></p></div><button class="btn negro" data-ir="agenda" data-nuevo="1">+ Agregar turno</button></div>
+    <div id="hAlertas"></div>
+    <div class="card llego">
+      <div><h2>Llegó alguien sin turno</h2><p class="sub">Escogé el servicio y te decimos quién lo puede atender y a qué hora.</p></div>
+      <form class="fila" id="fLlego" onsubmit="return false">
+        <label>Nombre (opcional)<input id="lNombre" maxlength="30" placeholder="Cliente sin turno"></label>
+        <label>Servicio<select id="lServ"></select></label>
+      </form>
+      <div id="lOpciones"></div>
+    </div>
+    <h2 id="hTitSillas" style="margin-bottom:12px"></h2>
+    <div class="sillas" id="hSillas"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><div class="top" style="margin-bottom:6px;align-items:start"><div><h2>Caja de hoy</h2><p class="sub" style="margin:0">Lo cobrado en turnos atendidos</p></div><button class="btn chico" id="cCierre">Copiar cierre</button></div>
+        <div class="cifra" id="cTotal"></div><div class="hb" id="cMetodos" style="margin-top:14px"></div><p class="msg" id="cMsg"></p></div>
+      <div class="card" data-dueno><h2>Meta del mes</h2><p class="sub" id="mSub"></p>
+        <div class="cifra" id="mVa"></div><div class="meta-barra" id="mBarra"><i></i><em title="Dónde deberías ir hoy"></em></div>
+        <p id="mTxt" style="font-size:14px"></p>
+        <form class="fila" id="fMeta" style="margin-top:12px"><label>Meta en pesos<input type="number" id="mMeta" min="100000" step="100000"></label><button class="btn chico">Cambiar meta</button></form></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Lista de espera</h2><p class="sub">Clientes que quieren turno si se libera un hueco. Cuando aparece uno, te lo mostramos con el mensaje listo.</p>
+      <form class="fila" id="fEspera">
+        <label>Cliente<input id="eNombre" required maxlength="30" placeholder="Nombre"></label>
+        <label>Servicio<select id="eServ"></select></label>
+        <label>Con<select id="eBarb"></select></label>
+        <label>Día<select id="eDia"></select></label>
+        <button class="btn negro">Anotar</button>
+      </form>
+      <div id="eLista"></div>
+    </div>
+  </section>
+
+  <!-- RESUMEN -->
+  <section class="vista" id="v-resumen">
+    <div class="top"><div><h1>Números</h1><p id="rFecha"></p></div><div class="seg periodo" role="group" aria-label="Periodo"></div></div>
+    <div id="rAlertas"></div>
+    <div class="grid g4" id="rKpis"></div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><h2>Ingresos por día</h2><p class="sub" id="rIngSub"></p><svg class="chart" id="rIngresos" role="img" aria-label="Ingresos por día"></svg></div>
+      <div class="card"><h2>Lo más pedido</h2><p class="sub">Turnos atendidos en el periodo</p><div class="hb" id="rTop"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h2>Horas pico</h2><p class="sub">Turnos de los últimos 30 días por día y hora</p><div class="calor" id="rCalor"></div><div class="leyenda">Menos <i></i> Más</div></div>
+      <div class="card"><h2>Cómo pagan</h2><p class="sub">Turnos atendidos en el periodo</p><div class="hb" id="rPagos"></div>
+        <h2 style="margin-top:22px">De dónde llegan</h2><p class="sub">Cómo pidieron el turno, en el periodo</p><div class="hb" id="rOrigen"></div>
+        <h2 style="margin-top:22px">Turnos perdidos</h2><p class="sub">No vinieron o cancelaron, en el periodo</p><div class="hb" id="rPerdidos"></div></div>
+    </div>
+  </section>
+
+  <!-- AGENDA -->
+  <section class="vista" id="v-agenda" hidden>
+    <div class="top"><div><h1>Agenda</h1><p>Del pedido hasta que el cliente sale de la silla.</p></div><button class="btn negro" id="aNuevoBtn">+ Agregar turno</button></div>
+    <div id="aAlertas"></div>
+    <div class="card" id="aNuevo" hidden style="margin-bottom:16px">
+      <h2>Agregar turno</h2><p class="sub">Para quien llega al local o pide por llamada.</p>
+      <form class="fila" id="fNuevo">
+        <label>Cliente<input id="nNombre" required maxlength="30" placeholder="Nombre"></label>
+        <label>Servicio<select id="nServ"></select></label>
+        <label>Barbero<select id="nBarb"></select></label>
+        <label>Hora<select id="nHora"></select></label>
+        <button class="btn negro">Guardar</button>
+      </form>
+      <p class="msg" id="nMsg"></p>
+    </div>
+    <div class="dias" id="aDias"></div>
+    <div class="filtros"><div class="seg vistaA" role="group" aria-label="Vista"><button data-modo="cal">Calendario</button><button data-modo="lista">Lista</button></div><span id="aChips" style="display:flex;gap:8px;flex-wrap:wrap"></span><span class="resumen-dia" id="aResumen"></span></div>
+    <p class="sub" id="aAyudaCal">Tocá un turno para ver qué hacer con él, o un espacio vacío para agregar uno.</p>
+    <div id="aCal"></div>
+    <div id="aLista"></div>
+  </section>
+
+  <!-- BARBEROS -->
+  <section class="vista" id="v-barberos" hidden>
+    <div class="top"><div><h1>Barberos</h1><p>Rendimiento, comisiones y ausencias.</p></div><div class="seg periodo" role="group" aria-label="Periodo"></div></div>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Equipo</h2><p class="sub">Inhabilitá a quien no está trabajando (vacaciones, incapacidad): la página deja de ofrecerlo y sus turnos quedan marcados para mover. Eliminar lo quita del equipo pero guarda su historial.</p>
+      <div class="tabla"><table><thead><tr><th>Barbero</th><th>Especialidad</th><th>Color</th><th>Trabajando</th><th></th></tr></thead><tbody id="eqCuerpo"></tbody></table></div>
+      <form class="fila" id="fBarbero" style="margin-top:14px">
+        <label>Nombre<input id="bnNombre" required maxlength="20" placeholder="Ej.: Jhon"></label>
+        <label>Especialidad<input id="bnEsp" maxlength="30" placeholder="Ej.: Diseños"></label>
+        <label>Color<select id="bnColor"></select></label>
+        <button class="btn negro">Agregar barbero</button>
+      </form>
+      <p class="msg" id="eqMsg"></p>
+    </div>
+    <div class="grid g2" id="bTarjetas"></div>
+    <div class="card" style="margin-top:16px">
+      <h2>Ausencias</h2><p class="sub">Si alguien no viene o sale temprano, la página deja de ofrecer esas horas y aquí te avisamos qué turnos mover.</p>
+      <form class="fila" id="fAus">
+        <label>Quién<select id="auB"></select></label>
+        <label>Día<input type="date" id="auF" required></label>
+        <label>Tipo<select id="auT"><option value="dia">Todo el día</option><option value="rato">Solo un rato</option></select></label>
+        <label id="auDL" hidden>Desde<select id="auD"></select></label>
+        <label id="auHL" hidden>Hasta<select id="auH"></select></label>
+        <label>Motivo<input id="auM" maxlength="40" placeholder="Ej.: cita médica"></label>
+        <button class="btn negro">Registrar</button>
+      </form>
+      <p class="msg" id="auMsg"></p>
+      <div class="tabla" style="margin-top:12px"><table><thead><tr><th>Día</th><th>Quién</th><th>Horario</th><th>Motivo</th><th>Turnos afectados</th><th></th></tr></thead><tbody id="auLista"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="top" style="margin-bottom:8px"><div><h2>Liquidación</h2><p class="sub" id="lSub" style="margin:0"></p></div><button class="btn" id="lCopiar">Copiar liquidación</button></div>
+      <div class="tabla"><table><thead><tr><th>Barbero</th><th class="n">Turnos</th><th class="n">Ingresos</th><th class="n">Comisión</th><th class="n">Le toca</th><th class="n">Queda al local</th></tr></thead><tbody id="lCuerpo"></tbody><tfoot id="lPie"></tfoot></table></div>
+      <p class="msg" id="lMsg"></p>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="vista" id="v-clientes" hidden>
+    <div class="top"><div><h1>Clientes</h1><p>Quién viene, quién volvió y a quién escribirle.</p></div><div class="seg periodo" role="group" aria-label="Periodo"></div></div>
+    <div class="grid g4" id="cKpis"></div>
+    <div class="card" style="margin-top:16px"><h2>Hace rato no vienen</h2><p class="sub">Venían seguido y llevan más de 3 semanas sin volver. Un mensaje a tiempo los recupera.</p><div id="cPerdidos"></div></div>
+    <div class="card" style="margin-top:16px">
+      <div class="top" style="margin-bottom:10px;align-items:end"><div><h2>Todos los clientes</h2><p class="sub" id="cCuenta" style="margin:0"></p></div>
+        <div class="fila" style="display:flex;gap:8px;flex-wrap:wrap"><input id="cBuscar" type="search" placeholder="Buscar por nombre" aria-label="Buscar cliente" class="campo"><select id="cOrden" class="campo" aria-label="Ordenar"><option value="v">Más visitas</option><option value="g" data-dueno>Más gastado</option><option value="u">Última visita</option><option value="n">Nombre</option></select></div></div>
+      <div class="tabla"><table><thead><tr><th>Cliente</th><th class="n">Visitas</th><th class="n" data-dueno>Gastado</th><th>Última visita</th><th>Su barbero</th><th></th></tr></thead><tbody id="cTabla"></tbody></table></div>
+      <div id="cPager"></div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section class="vista" id="v-servicios" hidden>
+    <div class="top"><div><h1>Servicios</h1><p>Lo que aparece en la página del cliente. Los cambios se ven al recargarla.</p></div></div>
+    <div class="card"><div class="tabla"><table><thead><tr><th>Servicio</th><th>Categoría</th><th class="n">Precio</th><th class="n">Minutos</th><th>Se ofrece</th><th class="n">Vendidos (30 días)</th><th></th></tr></thead><tbody id="sCuerpo"></tbody></table></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn negro" id="sGuardar">Guardar cambios</button><button class="btn" id="sRestaurar">Volver a los servicios iniciales</button></div>
+      <p class="msg" id="sMsg"></p></div>
+    <div class="card" style="margin-top:16px">
+      <h2>Agregar servicio</h2><p class="sub">Si es un combo, marcá qué incluye: así la página le avisa al cliente cuando le sale más barato.</p>
+      <form class="fila" id="fServ">
+        <label>Nombre<input id="snNombre" required maxlength="40" placeholder="Ej.: Diseño en la ceja"></label>
+        <label>Categoría<select id="snCat"></select></label>
+        <label style="flex:1;min-width:200px">Descripción<input id="snDesc" maxlength="80" placeholder="Qué incluye, en una línea"></label>
+        <label>Precio<input id="snPrecio" type="number" min="0" step="1000" required value="10000" style="width:110px"></label>
+        <label>Minutos<input id="snMin" type="number" min="5" step="5" required value="20" style="width:80px"></label>
+        <fieldset class="incluye"><legend>Incluye</legend><span id="snInc"></span></fieldset>
+        <button class="btn negro">Agregar</button>
+      </form>
+      <p class="msg" id="snMsg"></p>
+    </div>
+  </section>
+
+  <!-- MI NEGOCIO -->
+  <section class="vista" id="v-negocio" hidden>
+    <div class="top"><div><h1>Mi negocio</h1><p>Cómo se ve tu página: nombre, colores, ubicación, horario y lo que la hace única.</p></div><div style="display:flex;gap:8px"><a class="btn" href="index.html" target="_blank" rel="noopener" style="text-decoration:none">Ver mi página</a><button class="btn negro" id="ngGuardar">Guardar cambios</button></div></div>
+    <p class="msg" id="ngMsg" style="margin:-6px 0 12px"></p>
+    <div class="grid neg">
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="card"><h2>Identidad</h2><p class="sub">Lo primero que lee el cliente.</p>
+          <div class="campos">
+            <label>Nombre del negocio<input id="ngNombre" maxlength="40"></label>
+            <label>Frase corta<input id="ngLema" maxlength="70"></label>
+            <label>Línea de arriba<input id="ngBarrio" maxlength="40" placeholder="Ej.: Barbería de barrio · Centro"></label>
+            <label>WhatsApp (con 57, sin espacios)<input id="ngWa" inputmode="numeric" maxlength="13" placeholder="573001234567"></label>
+            <label>Instagram<input id="ngIg" maxlength="31" placeholder="@labarberia"></label>
+          </div></div>
+        <div class="card"><h2>Colores</h2><p class="sub">Paletas ya probadas para que se lean bien.</p><div class="paletas" id="ngPaletas" role="radiogroup" aria-label="Paleta de colores"></div></div>
+        <div class="card"><h2>Ubicación</h2><p class="sub">La referencia ayuda más que la dirección: así se ubica la gente aquí.</p>
+          <div class="campos">
+            <label>Dirección<input id="ngDir" maxlength="60"></label>
+            <label>Cómo llegar (referencia)<input id="ngRef" maxlength="90" placeholder="Ej.: Frente a la iglesia, al lado de la panadería"></label>
+            <label class="ancho">Enlace de Google Maps (opcional)<input id="ngMapa" maxlength="200" placeholder="Pegá aquí el enlace de Compartir de Google Maps"></label>
+          </div><p class="ayuda2">Si no ponés enlace, el botón "Cómo llegar" busca la dirección en Google Maps.</p></div>
+        <div class="card"><h2>Horario</h2><div class="tabla"><table><tbody id="ngHorario"></tbody></table></div></div>
+        <div class="card"><h2>Lo que la hace única</h2><p class="sub">Se muestran en la portada. Escogé hasta 6.</p><div class="detalles-op" id="ngDetalles"></div>
+          <form class="fila" id="fDetalle" style="margin-top:12px"><label>Otro detalle<input id="ngOtro" maxlength="30" placeholder="Ej.: Tinto gratis"></label><button class="btn chico">Agregar</button></form></div>
+      </div>
+      <div class="vista-previa"><p class="sub" style="margin-bottom:8px">Así se ve la portada</p><div id="ngPrevia"></div></div>
+    </div>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<dialog id="detalle" aria-label="Detalle del turno"><header><b id="dTitulo">Turno</b><button class="btn chico" id="dCerrar">Cerrar</button></header><div id="dCuerpo"></div></dialog>
+
+<script>
+/* Datos del negocio y agenda compartida (igual en index.html y admin.html) */
+// ===== Datos del negocio. Lo que se cambia en "Mi negocio" del panel se guarda en este navegador =====
+const _ls = (k,v) => { try { const x = JSON.parse(localStorage.getItem(k)); return x ?? v; } catch(e) { return v; } };
+// Paletas: fondo de portada, acento (botones, cinta), segundo color (poste) y fondo de la página
+const PALETAS = {
+  clasica:{n:"Barbería clásica", tinta:"#16181b", acento:"#c9352a", segundo:"#2d5da6", fondo:"#f1f0ec"},
+  dorado:{n:"Negro y dorado", tinta:"#111111", acento:"#b8892d", segundo:"#6e6a62", fondo:"#f3f1ec"},
+  botella:{n:"Verde botella", tinta:"#13362c", acento:"#c8863a", segundo:"#3e7a66", fondo:"#eef2ee"},
+  vino:{n:"Vino tinto", tinta:"#2b1519", acento:"#a3293c", segundo:"#c49a6c", fondo:"#f4efec"},
+  marino:{n:"Azul marino", tinta:"#0f1e38", acento:"#e2553f", segundo:"#4c7cc4", fondo:"#eff1f5"},
+  urbano:{n:"Urbano", tinta:"#1a1a1a", acento:"#ff5a1f", segundo:"#3d7bff", fondo:"#f2f2f0"}
+};
+const DETALLES_OPC = ["Aire acondicionado","Wifi gratis","Bebida de cortesía","Pago con Nequi o Daviplata","Pago con tarjeta","Parqueadero","Atención a niños","Música a tu gusto","Toalla caliente","Videojuegos mientras esperás"];
+const NEGOCIO = {nombre:"La Esquina Barbería", lema:"Cortes que no te toca explicar dos veces.", barrio:"Barbería de barrio · Centro", whatsapp:"", instagram:"", direccion:"Calle 0 # 0-00, Centro", referencia:"Frente al parque principal, al lado de la panadería.", mapa:"", paleta:"clasica", detalles:["Aire acondicionado","Pago con Nequi o Daviplata","Bebida de cortesía","Toalla caliente"], ..._ls("negocio", {})};
+// minutos desde medianoche: [abre, cierra], por día (0 = domingo). [0,0] = cerrado
+const HORARIO = {0:[540,840],1:[540,1200],2:[540,1200],3:[540,1200],4:[540,1200],5:[540,1260],6:[540,1260], ..._ls("horario", {})};
+// El 0 es "El que esté libre". Los barberos nunca se borran del todo (borrado:true) para no perder su historial
+const BARBEROS = _ls("barberos", null) || [{n:"El que esté libre",e:"Primer turno disponible",c:"#5d6673",i:"?"},{n:"Andrés",e:"Degradados",c:"#c9352a",i:"A",activo:true},{n:"Camilo",e:"Barba y diseños",c:"#2d5da6",i:"C",activo:true}];
+const barberoOk = i => i>0 && BARBEROS[i] && !BARBEROS[i].borrado && BARBEROS[i].activo!==false;
+const barberosVisibles = () => BARBEROS.map((_,i) => i).filter(i => i>0 && BARBEROS[i] && !BARBEROS[i].borrado);
+const SERVICIOS_BASE = [
+  {id:"corte",cat:"Cortes",n:"Corte clásico",d:"Tijera o máquina, lavado y peinado.",p:15000,m:30,inc:["corte"]},
+  {id:"fade",cat:"Cortes",n:"Degradado",d:"Bajo, medio o alto, con acabado a navaja.",p:18000,m:40,inc:["fade"]},
+  {id:"nino",cat:"Cortes",n:"Corte infantil",d:"Para menores de 10 años.",p:12000,m:30,inc:["nino"]},
+  {id:"barba",cat:"Barba",n:"Arreglo de barba",d:"Perfilado, toalla caliente y aceite.",p:10000,m:20,inc:["barba"]},
+  {id:"cejas",cat:"Barba",n:"Cejas",d:"Perfilado con cuchilla.",p:5000,m:10,inc:["cejas"]},
+  {id:"cyb",cat:"Combos",n:"Corte y barba",d:"Corte clásico más arreglo de barba.",p:22000,m:45,inc:["corte","barba"]},
+  {id:"fyb",cat:"Combos",n:"Degradado y barba",d:"Degradado más arreglo de barba.",p:25000,m:55,inc:["fade","barba"]},
+  {id:"cbc",cat:"Combos",n:"Corte, barba y cejas",d:"Para salir listo de una.",p:26000,m:55,inc:["corte","barba","cejas"]},
+  {id:"facial",cat:"Facial",n:"Limpieza facial",d:"Vapor, mascarilla para puntos negros y masaje.",p:18000,m:30,inc:["facial"]},
+  {id:"todo",cat:"Combos",n:"Todo incluido",d:"Corte, barba, cejas y limpieza facial.",p:42000,m:75,inc:["corte","barba","cejas","facial"]}
+];
+// Lista completa guardada desde el panel; los eliminados quedan con borrado:true para el historial
+const SERVICIOS_TODOS = (_ls("servicios", null) || SERVICIOS_BASE).map(s => ({activo:true, ...s}));
+const SERVICIOS = SERVICIOS_TODOS.filter(s => s.activo && !s.borrado);
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+// Guarda el turno pedido para que aparezca en el panel (demo: mismo navegador)
+function guardarTurnoWeb(t){ try { const a = JSON.parse(localStorage.getItem("turnos_web") || "[]"); a.push(t); localStorage.setItem("turnos_web", JSON.stringify(a)); } catch(e) {} }
+
+// ===== Agenda compartida entre la página y el panel =====
+const D_AHORA = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Bogota"}));
+const D_HOY = ymd(D_AHORA);
+const D_MIN = D_AHORA.getHours()*60 + D_AHORA.getMinutes();
+const masDias = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const leer = (k,v) => { try { const x = JSON.parse(localStorage.getItem(k)); return x ?? v; } catch(e) { return v; } };
+const guardar = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const fmtHora = m => ((Math.floor(m/60)+11)%12+1) + ":" + String(m%60).padStart(2,"0") + (m<720?" a. m.":" p. m.");
+const servicio = id => SERVICIOS_TODOS.find(x => x.id===id) || SERVICIOS_BASE.find(x => x.id===id);
+const durTurno = t => t.dur || t.s.reduce((a,id) => a + (servicio(id)?.m || 30), 0);
+
+// Turnos de ejemplo de los últimos 60 días y la próxima semana (siempre los mismos)
+function turnosDemo(){
+  let seed = 2026;
+  const r = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; };
+  const nombres = ["Carlos","Andrés","Juan","Diego","Felipe","Santiago","Mateo","Sebastián","Kevin","Brayan","Jhon","Luis","Miguel","Daniel","Camilo","Esteban","Óscar","Julián","Nicolás","Alejandro","Jorge","Fabián","Wilson","Edwin","Yeison","Cristian","Samuel","Emanuel","Tomás","David"];
+  const clientes = [...Array(70)].map((_,i) => nombres[i%nombres.length] + " " + "MRGPLTOCSABDHV"[(i*7)%14] + ".");
+  const pesos = {corte:28,fade:22,cyb:18,barba:8,nino:7,fyb:7,cbc:5,facial:3,todo:2,cejas:3};
+  const lista = SERVICIOS_BASE.filter(s => pesos[s.id]);
+  const total = lista.reduce((a,s) => a+pesos[s.id], 0);
+  const unServicio = () => { let x = r()*total; for(const s of lista){ x -= pesos[s.id]; if(x<0) return s; } return lista[0]; };
+  const llenado = {0:.32,1:.34,2:.38,3:.4,4:.45,5:.6,6:.7};
+  const out = [];
+  for(let i=-60; i<=6; i++){
+    const d = masDias(D_AHORA,i), f = ymd(d), [a,c] = HORARIO[d.getDay()];
+    for(const b of [1,2]){
+      let m = a;
+      while(m+30 <= c){
+        const pico = (m>=600&&m<750 ? 1.25 : 1) * (m>=960&&m<1140 ? 1.4 : 1);
+        let p = llenado[d.getDay()] * pico * (i>0 ? Math.max(0,.6-.09*i) : 1);
+        if(i===0 && m>=D_MIN) p *= .7;
+        if(r() < p){
+          const s = unServicio();
+          if(m + s.m > c){ m += 30; continue; }
+          const pasado = i<0 || (i===0 && m+s.m <= D_MIN);
+          const x = r();
+          const estado = pasado ? (x<.06 ? "novino" : x<.09 ? "cancelado" : "atendido") : "confirmado";
+          const o = r(), origen = o<.55 ? "web" : o<.85 ? "whatsapp" : "local";
+          out.push({id:`d${i}b${b}m${m}`, fecha:f, min:m, s:[s.id], b, n:clientes[Math.floor(r()*r()*70)], total:s.p, estado, origen, demo:true});
+          m += Math.ceil(s.m/30)*30;
+        } else m += 30;
+      }
+    }
+  }
+  return out;
+}
+// Cambios hechos en el panel: estado, barbero, fecha, hora e historial
+function todosLosTurnos(){
+  const cambios = leer("cambios", {});
+  return [...turnosDemo(), ...leer("turnos_web", []), ...leer("turnos_local", [])].map(t => ({...t, ...(cambios[t.id] || {})}));
+}
+// Ausencias: {id, b (0 = todo el local), fecha, desde, hasta, motivo}
+const leerAusencias = () => leer("ausencias", []);
+const OCUPAN = ["pendiente","confirmado","atendido"];
+function ausente(b, fecha, m, dur, aus = leerAusencias()){
+  return aus.some(a => a.fecha===fecha && (a.b===0 || a.b===b) && m < a.hasta && m+dur > a.desde);
+}
+function ocupado(lista, b, fecha, m, dur, sinId){
+  return lista.some(t => t.id!==sinId && t.b===b && t.fecha===fecha && OCUPAN.includes(t.estado) && m < t.min+durTurno(t) && m+dur > t.min);
+}
+function libre(lista, b, fecha, m, dur, sinId){
+  if(!b) return BARBEROS.some((_,i) => barberoOk(i) && libre(lista, i, fecha, m, dur, sinId));
+  if(!barberoOk(b)) return false;
+  const [a,c] = HORARIO[new Date(fecha+"T12:00").getDay()];
+  return m>=a && m+dur<=c && !ausente(b, fecha, m, dur) && !ocupado(lista, b, fecha, m, dur, sinId);
+}
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plata = n => "$" + Math.round(n).toLocaleString("es-CO");
+const corta = n => n>=1e6 ? "$" + (n/1e6).toLocaleString("es-CO",{maximumFractionDigits:1}) + " M" : "$" + Math.round(n/1000) + " mil";
+const pct = x => Math.round(x*100) + " %";
+const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+const fechaTxt = f => { const d = new Date(f+"T12:00"); return d.toLocaleDateString("es-CO",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,""); };
+const nombreB = b => BARBEROS[b]?.n === "El que esté libre" ? "Sin asignar" : BARBEROS[b]?.n;
+const ESTADOS = {pendiente:"Por confirmar",confirmado:"Confirmado",atendido:"Atendido",novino:"No vino",cancelado:"Cancelado"};
+const ORIGEN = {web:"Página web",whatsapp:"WhatsApp",local:"Llegó al local"};
+
+let T = todosLosTurnos();
+let AUS = leerAusencias();
+let periodo = 7;
+const recargar = () => { T = todosLosTurnos(); AUS = leerAusencias(); };
+// cómo pagó: los de ejemplo se reparten fijo; los reales se guardan al marcar "Atendido"
+const METODOS = {efectivo:"Efectivo", nequi:"Nequi / Daviplata", tarjeta:"Tarjeta"};
+const hashId = x => Math.abs([...x].reduce((a,c) => (a*31 + c.charCodeAt(0))|0, 7));
+const pago = t => t.pago || (t.demo ? {m:["efectivo","efectivo","efectivo","nequi","nequi","tarjeta"][hashId(t.id)%6], p:hashId(t.id+"p")%6===0 ? [2000,3000,5000][hashId(t.id)%3] : 0} : {m:"efectivo", p:0});
+const COLOR = i => i>0 && BARBEROS[i]?.c ? BARBEROS[i].c : "#8a8f96";
+const COLOR_S = i => `color-mix(in srgb, ${COLOR(i)} 13%, #fff)`;
+const rehacerServicios = () => SERVICIOS.splice(0, SERVICIOS.length, ...SERVICIOS_TODOS.filter(x => x.activo && !x.borrado));
+// guarda un cambio de un turno y deja rastro en el historial
+function cambiar(t, datos, nota){
+  if($("detalle").open) $("detalle").close();
+  const c = leer("cambios", {});
+  const prev = c[t.id] || {};
+  c[t.id] = {...prev, ...datos, log:[...(prev.log||[]), {t:Date.now(), txt:nota}]};
+  guardar("cambios", c); recargar(); pintarTodo();
+}
+const enRango = (t, dias, atras=0) => { const hasta = ymd(masDias(D_AHORA,-atras*dias)), desde = ymd(masDias(D_AHORA,-atras*dias-dias+1)); return t.fecha>=desde && t.fecha<=hasta; };
+const problema = t => OCUPAN.includes(t.estado) && t.estado!=="atendido" && t.b>0 && (t.fecha>D_HOY || (t.fecha===D_HOY && t.min+durTurno(t)>D_MIN)) && (ausente(t.b, t.fecha, t.min, durTurno(t), AUS) || !barberoOk(t.b));
+const nombresServ = t => t.s.map(id => servicio(id)?.n || id).join(" + ");
+
+// tooltip
+const tip = $("tip");
+document.addEventListener("pointermove", e => { const el = e.target.closest("[data-v]"); mostrarTip(el, e.clientX, e.clientY); });
+document.addEventListener("focusin", e => { const el = e.target.closest("[data-v]"); if(el){ const r = el.getBoundingClientRect(); mostrarTip(el, r.left+r.width/2, r.top); } });
+document.addEventListener("focusout", () => tip.hidden = true);
+function mostrarTip(el, x, y){
+  if(!el || el.closest(".nav")){ tip.hidden = true; return; }
+  tip.replaceChildren(); const b = document.createElement("b"); b.textContent = el.dataset.v; tip.append(b, document.createTextNode("\n" + el.dataset.l));
+  tip.hidden = false; const w = tip.offsetWidth;
+  tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x - w/2)) + "px"; tip.style.top = (y - tip.offsetHeight - 12) + "px";
+}
+
+// navegación
+const vistas = ["hoy","agenda","resumen","barberos","clientes","servicios","negocio"];
+function ir(v){
+  if(ROL==="recepcion" && !["hoy","agenda","clientes"].includes(v)) v = "hoy";
+  vistas.forEach(x => $("v-"+x).hidden = x!==v);
+  document.querySelectorAll(".nav button").forEach(b => b.dataset.v===v ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  try { history.replaceState(null, "", "#"+v); } catch(e) {}
+  if(v==="agenda" && modoA==="cal") pintarCalendario();
+  scrollTo(0,0);
+}
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => ir(b.dataset.v));
+document.querySelectorAll(".periodo").forEach(g => {
+  g.innerHTML = [[1,"Hoy"],[7,"7 días"],[30,"30 días"]].map(([v,t]) => `<button data-p="${v}">${t}</button>`).join("");
+  g.addEventListener("click", e => { const b = e.target.closest("button"); if(b){ periodo = +b.dataset.p; pintarTodo(); } });
+});
+
+// ===== RESUMEN =====
+function kpi(titulo, valor, actual, previo, alReves, txtPrevio){
+  let d = "";
+  if(previo>0){ const v = (actual-previo)/previo, sube = v>=0; d = `<span class="delta ${(sube!==!!alReves)?"sube":"baja"}">${sube?"▲":"▼"} ${Math.abs(Math.round(v*100))} % ${txtPrevio}</span>`; }
+  return `<div class="card kpi"><small>${titulo}</small><b>${valor}</b>${d}</div>`;
+}
+function pintarResumen(){
+  $("rFecha").textContent = D_AHORA.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"}) + " · " + fmtHora(D_MIN);
+  const ahoraP = T.filter(t => enRango(t,periodo)), antesP = T.filter(t => enRango(t,periodo,1));
+  const at = l => l.filter(t => t.estado==="atendido"), suma = l => l.reduce((a,t) => a+t.total, 0);
+  const nv = l => { const a = l.filter(t => t.estado==="novino").length, b = at(l).length + a; return b ? a/b : 0; };
+  const txt = periodo===1 ? "vs. ayer" : `vs. ${periodo} días antes`;
+  const ing = suma(at(ahoraP)), ingA = suma(at(antesP)), n = at(ahoraP).length, nA = at(antesP).length;
+  $("rKpis").innerHTML = kpi("Ingresos", plata(ing), ing, ingA, false, txt) + kpi("Turnos atendidos", n, n, nA, false, txt) +
+    kpi("Ticket promedio", plata(n ? ing/n : 0), n?ing/n:0, nA?ingA/nA:0, false, txt) + kpi("No vinieron", pct(nv(ahoraP)), nv(ahoraP), nv(antesP), true, txt);
+  // alertas
+  const pend = T.filter(t => t.estado==="pendiente" && t.fecha>=D_HOY).length, prob = T.filter(problema).length;
+  $("rAlertas").innerHTML = (prob ? `<div class="alerta"><b>${prob} turno${prob>1?"s":""} con un barbero que no va a estar.</b><button class="btn chico" data-ir="agenda">Resolver</button></div>` : "") +
+    (pend ? `<div class="alerta info"><b>${pend} pedido${pend>1?"s":""} de la página por confirmar.</b><button class="btn chico" data-ir="agenda">Ver</button></div>` : "");
+  // ingresos por día
+  const nd = Math.max(periodo, 7);
+  const serie = [...Array(nd)].map((_,i) => { const f = ymd(masDias(D_AHORA, i-nd+1)); return {f, v:suma(T.filter(t => t.fecha===f && t.estado==="atendido"))}; });
+  $("rIngSub").textContent = `Últimos ${nd} días. El rojo es hoy (va hasta la hora actual).`;
+  barras($("rIngresos"), serie);
+  // más pedidos
+  const cuenta = {}; at(ahoraP).forEach(t => t.s.forEach(id => cuenta[id] = (cuenta[id]||0)+1));
+  const top = Object.entries(cuenta).sort((a,b) => b[1]-a[1]).slice(0,6), mx = top[0]?.[1] || 1;
+  if(top.length) hbarras($("rTop"), top.map(([id,c]) => [servicio(id)?.n||id, c])); else $("rTop").innerHTML = `<p class="sub">Sin turnos atendidos todavía.</p>`;
+  // horas pico (30 días)
+  const horas = [...Array(12)].map((_,i) => 9+i), orden = [1,2,3,4,5,6,0];
+  const mapa = {}; T.filter(t => enRango(t,30) && OCUPAN.includes(t.estado)).forEach(t => { const k = new Date(t.fecha+"T12:00").getDay()+"-"+Math.floor(t.min/60); mapa[k] = (mapa[k]||0)+1; });
+  const mxC = Math.max(1, ...Object.values(mapa));
+  const tono = v => { if(!v) return "#f3f2ee"; const k = v/mxC, a=[246,227,224], b=[201,53,42]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(",")})`; };
+  $("rCalor").innerHTML = `<span></span>` + horas.map(h => `<span class="eh">${h>12?h-12:h}</span>`).join("") +
+    orden.map(d => `<span class="et">${DIAS[d]}</span>` + horas.map(h => { const v = mapa[d+"-"+h]||0; return `<div tabindex="0" style="background:${tono(v)}" data-v="${v} turnos" data-l="${DIAS[d]} de ${fmtHora(h*60)} a ${fmtHora(h*60+60)}"></div>`; }).join("")).join("");
+  // pagos
+  const pg = {}; at(ahoraP).forEach(t => { const x = pago(t); pg[x.m] = (pg[x.m]||0) + t.total; });
+  const totPg = Object.values(pg).reduce((a,b)=>a+b,0) || 1;
+  hbarras($("rPagos"), Object.keys(METODOS).map(k => [METODOS[k], pg[k]||0, pct((pg[k]||0)/totPg), plata(pg[k]||0)]));
+  // origen
+  const org = {}; ahoraP.filter(t => t.estado!=="cancelado").forEach(t => org[t.origen] = (org[t.origen]||0)+1);
+  const totO = Object.values(org).reduce((a,b)=>a+b,0) || 1;
+  hbarras($("rOrigen"), Object.keys(ORIGEN).map(k => [ORIGEN[k], org[k]||0, pct((org[k]||0)/totO)]));
+  const pc = l => l.filter(t => t.estado==="novino"), pz = l => l.filter(t => t.estado==="cancelado");
+  hbarras($("rPerdidos"), [["No vinieron", pc(ahoraP).length, plata(suma(pc(ahoraP))) + " sin cobrar"], ["Cancelaron", pz(ahoraP).length, plata(suma(pz(ahoraP)))]]);
+}
+function hbarras(el, filas){
+  const mx = Math.max(1, ...filas.map(f => f[1]));
+  el.innerHTML = filas.map(([t,v,extra,ver]) => `<div style="font-size:14px">${esc(t)}</div><span style="width:${v/mx*100}%"></span><em>${ver ?? v}${extra?` <small style="color:var(--suave);font-weight:500">· ${extra}</small>`:""}</em>`).join("");
+}
+function barras(svg, serie){
+  const W = Math.max(280, Math.round(svg.parentElement.clientWidth - 40)) || 640, H = 230, pl = 54, pr = 8, pt = 10, pb = 26, n = serie.length;
+  const mxv = Math.max(1, ...serie.map(s => s.v)), paso = Math.pow(10, Math.floor(Math.log10(mxv))), tope = [1,2,2.5,5,10].map(k => k*paso).find(x => x>=mxv);
+  const y = v => pt + (H-pt-pb) * (1 - v/tope), bw = (W-pl-pr)/n, g = Math.min(6, bw*.25);
+  let s = "";
+  for(let i=0;i<=4;i++){ const v = tope*i/4; s += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e0da"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${corta(v)}</text>`; }
+  const cada = Math.ceil(n / Math.max(4, Math.floor(W/60)));
+  serie.forEach((d,i) => {
+    const x = pl + i*bw + g/2, w = bw-g, yy = y(d.v), h = H-pb-yy, r = Math.min(4, w/2, h);
+    const path = h>0 ? `M${x},${H-pb} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+w-r} Q${x+w},${yy} ${x+w},${yy+r} V${H-pb} Z` : "";
+    s += `<rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent" tabindex="0" data-v="${plata(d.v)}" data-l="${fechaTxt(d.f)}"/>`;
+    if(path) s += `<path class="barra ${d.f===D_HOY?"hoy":""}" d="${path}" pointer-events="none"/>`;
+    if(i%cada===0 || i===n-1){ const dd = new Date(d.f+"T12:00"); s += `<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${n<=7 ? DIAS[dd.getDay()] : dd.getDate()+"/"+(dd.getMonth()+1)}</text>`; }
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+}
+
+// ===== AGENDA =====
+let diaA = D_HOY, filtroB = -1, modoA = innerWidth < 600 ? "lista" : "cal";
+function pintarAgenda(){
+  const dias = [...Array(9)].map((_,i) => ymd(masDias(D_AHORA, i-1)));
+  $("aDias").innerHTML = dias.map(f => { const d = new Date(f+"T12:00"), cerr = AUS.some(a => a.b===0 && a.fecha===f && a.desde<=HORARIO[d.getDay()][0] && a.hasta>=HORARIO[d.getDay()][1]); return `<button data-f="${f}" aria-pressed="${f===diaA}" class="${cerr?"cerrado":""}">${f===D_HOY?"hoy":DIAS[d.getDay()]}<b>${d.getDate()}</b></button>`; }).join("");
+  $("aChips").innerHTML = [[-1,"Todos"], [0,"Sin asignar"], ...barberosVisibles().map(i => [i, BARBEROS[i].n])].map(([i,t]) => `<button class="chip" data-b="${i}" aria-pressed="${i===filtroB}">${t}</button>`).join("");
+  // lo que necesita atención (cualquier día)
+  const pend = T.filter(t => t.estado==="pendiente" && t.fecha>=D_HOY).sort((a,b) => (a.fecha+a.min).localeCompare(b.fecha+b.min));
+  const prob = T.filter(problema).sort((a,b) => (a.fecha+String(a.min).padStart(4,"0")).localeCompare(b.fecha+String(b.min).padStart(4,"0")));
+  $("aAlertas").innerHTML = (prob.length ? `<div class="card" style="margin-bottom:16px;border-color:var(--mal)"><h2>Turnos sin barbero · ${prob.length}</h2><p class="sub">El barbero asignado no va a estar (ausencia o lo inhabilitaron). Pasalo a otro, movelo de hora o cancelalo y avisale al cliente.</p>${(pp => pp.items.map(t => filaTurno(t,true)).join("") + pp.html)(paginar("prob", prob, 4))}</div>` : "") +
+    (pend.length ? `<div class="card" style="margin-bottom:16px"><h2>Pedidos por confirmar · ${pend.length}</h2><p class="sub">Llegaron por la página. Confirmá una de las dos horas y respondele en el chat de WhatsApp que te escribió.</p>${(pp => pp.items.map(t => filaTurno(t,true)).join("") + pp.html)(paginar("pend", pend, 4))}</div>` : "");
+  const del = T.filter(t => t.fecha===diaA && (filtroB<0 || t.b===filtroB)).sort((a,b) => a.min-b.min);
+  const activos = del.filter(t => t.estado!=="cancelado");
+  const libres = barberosVisibles().filter(barberoOk).map(i => { const b = BARBEROS[i], k = i-1; const [a,c] = HORARIO[new Date(diaA+"T12:00").getDay()]; let n = 0; for(let m=a; m+30<=c; m+=30) if((diaA>D_HOY || m>D_MIN) && libre(T,k+1,diaA,m,30)) n++; return `${b.n} ${n}`; });
+  $("aResumen").textContent = `${activos.length} turnos · ${plata(activos.reduce((a,t)=>a+t.total,0))} · huecos libres de 30 min: ${libres.join(", ")}`;
+  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo===modoA));
+  $("aChips").hidden = modoA==="cal"; $("aAyudaCal").hidden = $("aCal").hidden = modoA!=="cal"; $("aLista").hidden = modoA==="cal";
+  if(modoA==="cal") pintarCalendario();
+  const ausDia = AUS.filter(a => a.fecha===diaA);
+  $("aLista").innerHTML = ausDia.map(a => `<div class="alerta info" style="margin-top:8px"><b>${a.b ? BARBEROS[a.b].n : "Todo el local"}: no está de ${fmtHora(a.desde)} a ${fmtHora(a.hasta)}${a.motivo ? " · " + esc(a.motivo) : ""}</b></div>`).join("") +
+    (del.length ? (() => { const vivos = del.filter(t => !["atendido","novino","cancelado"].includes(t.estado)), listos = del.filter(t => !vivos.includes(t));
+      return (vivos.length ? `<p class="grupo-t">Por atender · ${vivos.length}</p>` + vivos.map(t => filaTurno(t,false)).join("") : `<p class="vacio">No queda nadie por atender este día.</p>`) +
+        (listos.length ? `<details class="grupo"><summary>Atendidos, no vinieron y cancelados · ${listos.length}</summary>${listos.map(t => filaTurno(t,false)).join("")}</details>` : ""); })()
+      : `<p class="vacio">No hay turnos este día${filtroB>=0?" para este barbero":""}.</p>`);
+}
+function filaTurno(t, conFecha){
+  const prob = problema(t), dur = durTurno(t), fut = t.fecha>D_HOY || (t.fecha===D_HOY && t.min>D_MIN-dur);
+  const opcB = (sel, hora) => BARBEROS.map((b,i) => barberoOk(i) ? `<option value="${i}" ${i===sel?"selected":""} ${libre(T,i,t.fecha,hora,dur,t.id)||i===sel?"":"disabled"}>${b.n}${libre(T,i,t.fecha,hora,dur,t.id)?"":" (ocupado o ausente)"}</option>` : "").join("");
+  let acc = "";
+  if(t.estado==="pendiente"){
+    const horas = [t.min, t.plan].filter(h => h!=null);
+    acc = `<select data-a="barbero" aria-label="Barbero">${t.b ? "" : `<option value="0">Elegí barbero</option>`}${opcB(t.b, t.min)}</select>` +
+      horas.map(h => `<button class="btn chico negro" data-a="confirmar" data-h="${h}">Confirmar ${fmtHora(h)}</button>`).join("") +
+      mas([["rechazar","No hay cupo"]]);
+  } else if(t.estado==="confirmado"){
+    const hoyYa = !fut || t.fecha===D_HOY;
+    acc = (prob ? `<select data-a="pasar" aria-label="Pasar a otro barbero"><option value="">Pasar a…</option>${opcB(-1, t.min)}</select>` : "") +
+      (hoyYa ? `<button class="btn chico negro" data-a="atendido">Atendido</button><button class="btn chico" data-a="novino">No vino</button>` : `<button class="btn chico" data-a="mover">Mover</button>`) +
+      mas([...(hoyYa ? [["mover","Mover"]] : []), ["cancelar","Cancelar"]]);
+  } else acc = mas([["deshacer","Deshacer"]]);
+  const log = [{t:0, txt:`Pedido por ${ORIGEN[t.origen]||"el local"}`}, ...(t.demo && t.estado!=="pendiente" ? [{t:0, txt:"Confirmado"}] : []), ...(t.demo && t.estado!=="confirmado" && !t.log ? [{t:0, txt:ESTADOS[t.estado]}] : []), ...(t.log||[])];
+  function mas(ops){
+    if(t.origen==="web" || t.origen==="whatsapp") ops.push(["whatsapp","Escribirle"]);
+    ops.push(["hist","Historial"]);
+    return `<details class="mas"><summary aria-label="Más acciones">•••</summary><div class="menu">${ops.map(([a,txt]) => `<button data-a="${a}">${txt}</button>`).join("")}</div></details>`;
+  }
+  const final = ["atendido","novino","cancelado"].includes(t.estado);
+  return `<div class="turno ${final?"final":""}" style="--c:${t.estado==="pendiente"&&!t.b?"#999":COLOR(t.b)}" data-id="${esc(t.id)}">
+    <div class="h">${fmtHora(t.min).replace(/ (a|p)\. m\./," $1m")}<small>${conFecha ? fechaTxt(t.fecha) + " · " : ""}${dur} min${t.plan!=null&&t.estado==="pendiente" ? " · o " + fmtHora(t.plan) : ""}</small></div>
+    <div class="quien"><b>${esc(t.n)}</b><span class="pill p-${t.estado}">${ESTADOS[t.estado]}</span>${prob?`<span class="pill p-problema">${barberoOk(t.b) ? "Barbero ausente" : "Barbero no disponible"}</span>`:""}${t.num?` <small style="color:var(--suave)">Turno N.º ${esc(t.num)}</small>`:""}<p>${esc(nombresServ(t))} · ${nombreB(t.b)}</p></div>
+    <div class="der">${plata(t.total)}</div>
+    <div class="acciones">${acc}</div>
+    <div class="mover" hidden style="grid-column:1/-1"></div>
+    <ol class="hist" hidden>${log.map(l => `<li>${esc(l.txt)}${l.t?` <small>(${new Date(l.t).toLocaleString("es-CO",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})})</small>`:""}</li>`).join("")}</ol>
+  </div>`;
+}
+document.addEventListener("click", e => {
+  const ir2 = e.target.closest("[data-ir]"); if(ir2){ ir(ir2.dataset.ir); return; }
+  const dia = e.target.closest("#aDias button"); if(dia){ diaA = dia.dataset.f; pintarAgenda(); return; }
+  const chip = e.target.closest("#aChips button"); if(chip){ filtroB = +chip.dataset.b; pintarAgenda(); return; }
+  const btn = e.target.closest(".turno button[data-a]"); if(!btn) return;
+  const fila = btn.closest(".turno"), t = T.find(x => x.id===fila.dataset.id), a = btn.dataset.a;
+  if(a==="confirmar"){
+    const h = +btn.dataset.h, b = +fila.querySelector("[data-a=barbero]").value;
+    if(!b){ alertaFila(fila, "Elegí el barbero antes de confirmar."); return; }
+    if(!libre(T,b,t.fecha,h,durTurno(t),t.id)){ alertaFila(fila, `${BARBEROS[b].n} no está libre a las ${fmtHora(h)}. Probá la otra hora u otro barbero.`); return; }
+    cambiar(t, {estado:"confirmado", min:h, b, plan:null}, `Confirmado para las ${fmtHora(h)} con ${BARBEROS[b].n}`);
+  }
+  if(a==="rechazar") cambiar(t, {estado:"cancelado"}, "Rechazado: no había cupo");
+  if(a==="atendido"){ const acc = fila.querySelector(".acciones"); acc.innerHTML = `<span class="cobro"><b style="font-size:13px">Cobró ${plata(t.total)} en</b><select data-cobro="m" aria-label="Forma de pago">${Object.entries(METODOS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("")}</select><input type="number" min="0" step="1000" placeholder="Propina" data-cobro="p" aria-label="Propina"><button class="btn chico negro" data-a="cobrar">Guardar</button><button class="btn chico" data-a="volver">Volver</button></span>`; return; }
+  if(a==="volver"){ pintarTodo(); return; }
+  if(a==="cobrar"){ const m = fila.querySelector("[data-cobro=m]").value, p = Math.max(0, +fila.querySelector("[data-cobro=p]").value || 0);
+    cambiar(t, {estado:"atendido", pago:{m, p}}, `Atendido. Pagó ${plata(t.total)} en ${METODOS[m]}${p ? ` + ${plata(p)} de propina` : ""}`); }
+  if(a==="novino") cambiar(t, {estado:"novino"}, "El cliente no vino");
+  if(a==="cancelar") cambiar(t, {estado:"cancelado"}, "Cancelado");
+  if(a==="deshacer") cambiar(t, {estado:t.fecha>D_HOY||t.b?"confirmado":"pendiente"}, "Se deshizo el último cambio");
+  if(a==="hist"){ const o = fila.querySelector("ol.hist"); o.hidden = !o.hidden; btn.closest("details")?.removeAttribute("open"); return; }
+  btn.closest("details.mas")?.removeAttribute("open");
+  if(a==="whatsapp") window.open("https://wa.me/?text=" + encodeURIComponent(`Hola ${t.n.split(" ")[0]}, te escribimos de ${NEGOCIO.nombre} por tu turno del ${fechaTxt(t.fecha)} a las ${fmtHora(t.min)}.`), "_blank", "noopener");
+  if(a==="mover") abrirMover(fila, t);
+  if(a==="guardar-mover"){
+    const caja = fila.querySelector(".mover"), f = caja.querySelector("[name=f]").value, h = +caja.querySelector("[name=h]").value, b = +caja.querySelector("[name=b]").value;
+    if(!libre(T,b,f,h,durTurno(t),t.id)){ alertaFila(fila, "Esa hora ya no está libre."); return; }
+    cambiar(t, {fecha:f, min:h, b}, `Movido al ${fechaTxt(f)} a las ${fmtHora(h)} con ${BARBEROS[b].n}`);
+  }
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest(".turno select[data-a=pasar]"); if(!s || !s.value) return;
+  const t = T.find(x => x.id===s.closest(".turno").dataset.id);
+  cambiar(t, {b:+s.value}, `Pasado a ${BARBEROS[+s.value].n} porque el barbero no estaba`);
+});
+function alertaFila(fila, txt){ let p = fila.querySelector(".err"); if(!p){ p = document.createElement("p"); p.className = "err msg"; p.style.cssText = "grid-column:1/-1;color:var(--mal);margin:0"; fila.querySelector(".acciones").after(p); } p.textContent = txt; }
+function abrirMover(fila, t){
+  const caja = fila.querySelector(".mover"); caja.hidden = !caja.hidden; if(caja.hidden) return;
+  const dias = [...Array(7)].map((_,i) => ymd(masDias(D_AHORA,i)));
+  caja.innerHTML = `<form class="fila" onsubmit="return false"><label>Día<select name="f">${dias.map(f => `<option value="${f}" ${f===t.fecha?"selected":""}>${fechaTxt(f)}</option>`).join("")}</select></label><label>Barbero<select name="b">${BARBEROS.map((b,i) => barberoOk(i)?`<option value="${i}" ${i===t.b?"selected":""}>${esc(b.n)}</option>`:"").join("")}</select></label><label>Hora<select name="h"></select></label><button class="btn chico negro" data-a="guardar-mover">Guardar</button></form>`;
+  const llenar = () => { const f = caja.querySelector("[name=f]").value, b = +caja.querySelector("[name=b]").value, [a,c] = HORARIO[new Date(f+"T12:00").getDay()], out = [];
+    for(let m=a; m+durTurno(t)<=c; m+=30) if((f>D_HOY || m>D_MIN) && libre(T,b,f,m,durTurno(t),t.id)) out.push(m);
+    caja.querySelector("[name=h]").innerHTML = out.length ? out.map(m => `<option value="${m}">${fmtHora(m)}</option>`).join("") : `<option>Sin horas libres</option>`;
+    caja.querySelector("[data-a=guardar-mover]").disabled = !out.length; };
+  caja.querySelectorAll("select[name=f],select[name=b]").forEach(s => s.onchange = llenar); llenar();
+}
+// ===== CALENDARIO =====
+const PX = 44; // alto de 30 minutos
+function pintarCalendario(){
+  const [a,c] = HORARIO[new Date(diaA+"T12:00").getDay()], del = T.filter(t => t.fecha===diaA && t.estado!=="cancelado");
+  const cols = [0, ...barberosVisibles()].filter(i => i ? barberoOk(i) || del.some(t => t.b===i) : del.some(t => !t.b));
+  const alto = (c-a)/30*PX, y = m => (m-a)/30*PX;
+  let h = `<div class="cabeza" style="grid-column:1"></div>` + cols.map(i => `<div class="cabeza"><span class="av" style="width:26px;height:26px;font-size:14px;background:${COLOR(i)}">${i?BARBEROS[i].i:"?"}</span>${i?BARBEROS[i].n:"Sin asignar"}${i && !barberoOk(i) ? " (no disponible)" : ""} <small>${del.filter(t => t.b===i).length}</small></div>`).join("");
+  h += `<div class="horas" style="height:${alto}px">` + [...Array((c-a)/60+1)].map((_,k) => `<span style="top:${k*PX*2}px">${fmtHora(a+k*60).replace(":00","").replace(" a. m."," am").replace(" p. m."," pm")}</span>`).join("") + `</div>`;
+  h += cols.map(i => `<div class="col" data-col="${i}" style="height:${alto}px;--c:${COLOR(i)};--cs:${COLOR_S(i)}">` +
+    AUS.filter(x => x.fecha===diaA && (x.b===0 || x.b===i) && i>0).map(x => `<div class="ausencia" style="top:${y(Math.max(a,x.desde))}px;height:${(Math.min(c,x.hasta)-Math.max(a,x.desde))/30*PX}px">No está${x.motivo ? " · " + esc(x.motivo) : ""}</div>`).join("") +
+    del.filter(t => (t.b||0)===i).map(t => { const d = durTurno(t); return `<button class="bloque ${t.estado} ${problema(t)?"problema":""}" data-ver="${esc(t.id)}" style="top:${y(t.min)+2}px;height:${Math.max(22, d/30*PX-4)}px"><b>${esc(t.n)}</b>${fmtHora(t.min)} · ${esc(nombresServ(t))}${t.estado!=="confirmado" ? " · " + ESTADOS[t.estado] : ""}</button>`; }).join("") +
+    (diaA===D_HOY && D_MIN>=a && D_MIN<=c ? `<div class="linea-ahora" style="top:${y(D_MIN)}px"></div>` : "") + `</div>`).join("");
+  $("aCal").innerHTML = `<div class="cal" style="grid-template-columns:52px repeat(${cols.length},minmax(0,1fr))">${h}</div>`;
+  if(diaA===D_HOY && D_MIN>a && D_MIN<c) $("aCal").firstChild.scrollTop = Math.max(0, y(D_MIN) - 120);
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-modo]"); if(m){ modoA = m.dataset.modo; pintarAgenda(); return; }
+  const v = e.target.closest("[data-ver]");
+  if(v){ const t = T.find(x => x.id===v.dataset.ver); $("dTitulo").textContent = `${fechaTxt(t.fecha)} · ${fmtHora(t.min)}`; $("dCuerpo").innerHTML = filaTurno(t, false); $("detalle").showModal(); return; }
+  const col = e.target.closest(".col[data-col]");
+  if(col && !e.target.closest(".bloque")){
+    const [a] = HORARIO[new Date(diaA+"T12:00").getDay()], r = col.getBoundingClientRect(), mm = a + Math.floor((e.clientY - r.top)/PX)*30, b = +col.dataset.col;
+    if(!b) return;
+    $("aNuevo").hidden = false; $("nBarb").value = b; llenarNuevo();
+    if([...$("nHora").options].some(o => +o.value===mm)) $("nHora").value = mm;
+    $("aNuevo").scrollIntoView({behavior:"smooth", block:"center"}); $("nNombre").focus({preventScroll:true});
+  }
+  if(e.target.closest("[data-nuevo]")){ setTimeout(() => { $("aNuevo").hidden = false; llenarNuevo(); $("nNombre").focus(); }, 0); }
+});
+$("dCerrar").onclick = () => $("detalle").close();
+
+// ===== HOY =====
+function pintarHoy(){
+  const hh = D_AHORA.getHours();
+  $("hSaludo").textContent = hh<12 ? "Buenos días" : hh<19 ? "Buenas tardes" : "Buenas noches";
+  $("hFecha").textContent = D_AHORA.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"}) + " · " + fmtHora(D_MIN);
+  const [a,c] = HORARIO[D_AHORA.getDay()], abierto = D_MIN>=a && D_MIN<c;
+  const pend = T.filter(t => t.estado==="pendiente" && t.fecha>=D_HOY).length, prob = T.filter(problema).length;
+  $("hAlertas").innerHTML = (prob ? `<div class="alerta"><b>${prob} turno${prob>1?"s":""} con un barbero que no va a estar.</b><button class="btn chico" data-ir="agenda">Resolver</button></div>` : "") +
+    (pend ? `<div class="alerta info"><b>${pend} pedido${pend>1?"s":""} de la página por confirmar.</b><button class="btn chico" data-ir="agenda">Ver</button></div>` : "");
+  // sillas: si ya cerró, muestra cómo arranca mañana
+  const dia = abierto || D_MIN<a ? D_HOY : ymd(masDias(D_AHORA,1)), esHoy = dia===D_HOY;
+  $("hTitSillas").textContent = esHoy ? "En la silla" : "Mañana arrancan así";
+  $("hSillas").innerHTML = barberosVisibles().filter(barberoOk).map(i => { const b = BARBEROS[i];
+    const suyos = T.filter(t => t.fecha===dia && t.b===i && t.estado!=="cancelado").sort((x,y) => x.min-y.min);
+    const [ad,cd] = HORARIO[new Date(dia+"T12:00").getDay()], aus = AUS.find(x => x.fecha===dia && (x.b===0||x.b===i) && x.desde<=(esHoy?Math.max(D_MIN,ad):ad) && x.hasta>(esHoy?Math.max(D_MIN,ad):ad));
+    const ahora = esHoy && abierto ? suyos.find(t => t.min<=D_MIN && D_MIN<t.min+durTurno(t) && t.estado!=="novino") : null;
+    const sig = suyos.find(t => (esHoy ? t.min>D_MIN : true) && OCUPAN.includes(t.estado));
+    const hechos = suyos.filter(t => t.estado==="atendido"), faltan = suyos.filter(t => OCUPAN.includes(t.estado) && t.estado!=="atendido").length;
+    let est = "", cuerpo = "";
+    if(aus){ est = `<span class="est off">No está</span>`; cuerpo = `<div class="ahora">Ausente</div><div class="det">${fmtHora(aus.desde)} a ${fmtHora(aus.hasta)}${aus.motivo ? " · " + esc(aus.motivo) : ""}</div>`; }
+    else if(ahora){ const fin = ahora.min + durTurno(ahora), p = (D_MIN-ahora.min)/durTurno(ahora); est = `<span class="est on">Atendiendo</span>`;
+      cuerpo = `<div class="ahora">${esc(ahora.n)}</div><div class="det">${esc(nombresServ(ahora))} · termina ${fmtHora(fin)}</div><div class="prog"><i style="width:${Math.round(p*100)}%"></i></div>`; }
+    else if(esHoy && abierto){ est = `<span class="est">Libre</span>`; cuerpo = `<div class="ahora">Silla libre</div><div class="det">${sig ? "Próximo turno a las " + fmtHora(sig.min) : "Sin más turnos hoy"}</div>`; }
+    else { est = `<span class="est">${esHoy ? "Cerrado" : "Mañana"}</span>`; cuerpo = `<div class="ahora">${sig ? fmtHora(sig.min) : "Sin turnos"}</div><div class="det">${sig ? "Primer turno: " + esc(sig.n) + " · " + esc(nombresServ(sig)) : "Todavía nadie ha pedido turno"}</div>`; }
+    return `<div class="silla" style="--c:${COLOR(i)}"><div class="cab"><span class="av" style="background:${COLOR(i)}">${esc(b.i)}</span><b>${esc(b.n)}</b>${est}</div>${cuerpo}
+      ${(ahora || (esHoy && abierto)) && sig ? `<div class="sig">Sigue: <b>${fmtHora(sig.min)}</b> · ${esc(sig.n)} · ${esc(nombresServ(sig))}</div>` : ""}
+      <div class="pie2"><span><b>${hechos.length}</b> atendidos</span><span><b>${plata(hechos.reduce((s,t)=>s+t.total,0))}</b></span><span><b>${faltan}</b> por atender</span></div></div>`;
+  }).join("");
+  // caja
+  const hoyAt = T.filter(t => t.fecha===D_HOY && t.estado==="atendido"), porM = {}; let prop = 0;
+  hoyAt.forEach(t => { const x = pago(t); porM[x.m] = (porM[x.m]||0) + t.total; prop += x.p; });
+  const tot = hoyAt.reduce((s,t)=>s+t.total,0);
+  $("cTotal").textContent = plata(tot);
+  hbarras($("cMetodos"), [...Object.keys(METODOS).map(k => [METODOS[k], porM[k]||0, "", plata(porM[k]||0)]), ["Propinas", prop, "para los barberos", plata(prop)]]);
+  $("cCierre").onclick = () => { const txt = `Cierre de caja ${NEGOCIO.nombre}, ${fechaTxt(D_HOY)}
+Turnos atendidos: ${hoyAt.length}
+` + Object.keys(METODOS).map(k => `${METODOS[k]}: ${plata(porM[k]||0)}`).join("\n") + `
+Propinas: ${plata(prop)}
+Total: ${plata(tot)}`;
+    navigator.clipboard?.writeText(txt).then(() => $("cMsg").textContent = "Copiado. Pegalo en el grupo de WhatsApp del negocio.", () => $("cMsg").textContent = "No se pudo copiar en este navegador."); };
+  // meta del mes
+  const meta = leer("meta", 8000000), mes = D_HOY.slice(0,7), diasMes = new Date(D_AHORA.getFullYear(), D_AHORA.getMonth()+1, 0).getDate(), hoyN = D_AHORA.getDate();
+  const va = T.filter(t => t.fecha.startsWith(mes) && t.estado==="atendido").reduce((s,t)=>s+t.total,0);
+  const ritmo = va / hoyN * diasMes, debia = meta * hoyN / diasMes;
+  $("mSub").textContent = `Meta: ${plata(meta)} · día ${hoyN} de ${diasMes}`;
+  $("mVa").textContent = plata(va);
+  $("mBarra").querySelector("i").style.width = Math.min(100, va/meta*100) + "%"; $("mBarra").querySelector("em").style.left = Math.min(100, debia/meta*100) + "%";
+  $("mBarra").querySelector("i").style.background = va >= debia ? "var(--ok)" : "var(--rojo)";
+  $("mTxt").innerHTML = va >= debia ? `Van <b>adelantados</b>. A este ritmo cierran el mes en <b>${plata(ritmo)}</b>.` : `Van <b>${plata(debia-va)}</b> por debajo de lo esperado a hoy. A este ritmo cierran en <b>${plata(ritmo)}</b>.`;
+  $("mMeta").value = meta;
+  // lista de espera
+  const esp = leer("espera", []).filter(x => x.fecha>=D_HOY);
+  $("eLista").innerHTML = esp.length ? esp.map(x => { const s = servicio(x.s), [ad,cd] = HORARIO[new Date(x.fecha+"T12:00").getDay()]; let hueco = null;
+      for(let m=ad; m+s.m<=cd && !hueco; m+=30) if(x.fecha>D_HOY || m>D_MIN+15) for(const b of (x.b ? [x.b] : barberosVisibles().filter(barberoOk))) if(!hueco && libre(T,b,x.fecha,m,s.m)) hueco = {m,b};
+      const txt = hueco ? `Hola ${x.n.split(" ")[0]}, se liberó un turno en ${NEGOCIO.nombre} el ${fechaTxt(x.fecha)} a las ${fmtHora(hueco.m)} con ${BARBEROS[hueco.b].n}. ¿Te lo apartamos?` : "";
+      return `<div class="hueco"><div class="q"><b>${esc(x.n)}</b><p>${esc(s.n)} · ${x.b ? BARBEROS[x.b].n : "con cualquiera"} · ${fechaTxt(x.fecha)}</p></div>${hueco ? `<span class="si">Hay hueco: ${fmtHora(hueco.m)} con ${BARBEROS[hueco.b].n}</span><a class="btn chico" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Avisarle</a><button class="btn chico negro" data-dar="${x.id}" data-m="${hueco.m}" data-b="${hueco.b}">Darle el turno</button>` : `<span style="color:var(--suave);font-size:13px">Todavía no hay hueco</span>`}<button class="btn chico" data-sacar="${x.id}">Quitar</button></div>`; }).join("")
+    : `<p class="vacio">Nadie en espera. Si alguien quiere turno y no hay cupo, anotalo aquí.</p>`;
+}
+function llenarSelectsBarberos(){
+  $("eBarb").innerHTML = BARBEROS.map((b,i) => i===0 || barberoOk(i) ? `<option value="${i}">${i ? esc(b.n) : "Cualquiera"}</option>` : "").join("");
+  $("auB").innerHTML = BARBEROS.map((b,i) => i===0 || (i>0 && !b.borrado) ? `<option value="${i}">${i ? esc(b.n) : "Todo el local (cerrado)"}</option>` : "").join("");
+  $("nBarb").innerHTML = BARBEROS.map((b,i) => barberoOk(i) ? `<option value="${i}">${esc(b.n)}</option>` : "").join("");
+  $("eServ").innerHTML = SERVICIOS.map(s => `<option value="${s.id}">${esc(s.n)}</option>`).join("");
+  $("nServ").innerHTML = SERVICIOS.map(s => `<option value="${s.id}">${esc(s.n)} · ${plata(s.p)}</option>`).join("");
+  $("lServ").innerHTML = SERVICIOS.map(x => `<option value="${x.id}">${esc(x.n)} · ${x.m} min</option>`).join("");
+}
+$("eDia").innerHTML = [...Array(7)].map((_,i) => { const f = ymd(masDias(D_AHORA,i)); return `<option value="${f}">${i===0 ? "Hoy" : i===1 ? "Mañana" : fechaTxt(f)}</option>`; }).join("");
+$("fEspera").onsubmit = e => { e.preventDefault(); const l = leer("espera", []); l.push({id:"e"+Date.now(), n:$("eNombre").value.trim(), s:$("eServ").value, b:+$("eBarb").value, fecha:$("eDia").value}); guardar("espera", l); $("eNombre").value = ""; pintarHoy(); };
+$("fMeta").onsubmit = e => { e.preventDefault(); guardar("meta", Math.max(100000, +$("mMeta").value || 8000000)); pintarHoy(); };
+document.addEventListener("click", e => {
+  const q = e.target.closest("[data-sacar]"); if(q){ guardar("espera", leer("espera", []).filter(x => x.id!==q.dataset.sacar)); pintarHoy(); return; }
+  const d = e.target.closest("[data-dar]"); if(!d) return;
+  const l = leer("espera", []), x = l.find(y => y.id===d.dataset.dar), s = servicio(x.s), loc = leer("turnos_local", []);
+  loc.push({id:"l"+Date.now(), fecha:x.fecha, min:+d.dataset.m, s:[s.id], b:+d.dataset.b, n:x.n, total:s.p, estado:"confirmado", origen:"whatsapp", log:[{t:Date.now(), txt:"Venía de la lista de espera"}]});
+  guardar("turnos_local", loc); guardar("espera", l.filter(y => y.id!==x.id)); recargar(); pintarTodo();
+});
+
+// turno nuevo desde el local
+$("aNuevoBtn").onclick = () => { $("aNuevo").hidden = !$("aNuevo").hidden; llenarNuevo(); };
+function llenarNuevo(){
+  const s = servicio($("nServ").value), b = +$("nBarb").value, [a,c] = HORARIO[new Date(diaA+"T12:00").getDay()], out = [];
+  for(let m=a; m+s.m<=c; m+=30) if((diaA>D_HOY || m>=D_MIN-30) && libre(T,b,diaA,m,s.m)) out.push(m);
+  $("nHora").innerHTML = out.length ? out.map(m => `<option value="${m}">${fechaTxt(diaA)} · ${fmtHora(m)}</option>`).join("") : `<option value="">Sin horas libres ${fechaTxt(diaA)}</option>`;
+}
+$("nServ").onchange = $("nBarb").onchange = llenarNuevo;
+$("fNuevo").onsubmit = e => {
+  e.preventDefault(); if($("nHora").value===""){ $("nMsg").textContent = "Ese barbero no tiene horas libres ese día."; return; }
+  const s = servicio($("nServ").value), l = leer("turnos_local", []);
+  l.push({id:"l"+Date.now(), fecha:diaA, min:+$("nHora").value, s:[s.id], b:+$("nBarb").value, n:$("nNombre").value.trim(), total:s.p, estado:"confirmado", origen:"local", log:[{t:Date.now(), txt:"Registrado desde el panel"}]});
+  guardar("turnos_local", l); recargar(); $("nMsg").textContent = "Turno guardado."; $("fNuevo").reset(); llenarNuevo(); pintarTodo();
+};
+
+// ===== BARBEROS =====
+const comisiones = () => leer("comisiones", {1:50, 2:50});
+function pintarBarberos(){
+  const com = comisiones(), lista = T.filter(t => enRango(t,periodo));
+  const filas = barberosVisibles().map(i => { const b = BARBEROS[i];
+    const mios = lista.filter(t => t.b===i), at = mios.filter(t => t.estado==="atendido"), ing = at.reduce((a,t)=>a+t.total,0);
+    const cuenta = {}; at.forEach(t => t.s.forEach(id => cuenta[id]=(cuenta[id]||0)+1));
+    const top = Object.entries(cuenta).sort((a,b)=>b[1]-a[1])[0];
+    const [ab,ci] = HORARIO[D_AHORA.getDay()], hoyAus = AUS.find(a => a.fecha===D_HOY && (a.b===0||a.b===i));
+    const estado = hoyAus ? (hoyAus.desde<=ab && hoyAus.hasta>=ci ? "Hoy no viene" : `Hoy no está de ${fmtHora(hoyAus.desde)} a ${fmtHora(hoyAus.hasta)}`) : "Trabaja hoy";
+    return {b, i, n:at.length, ing, nv:mios.filter(t=>t.estado==="novino").length, top: top ? servicio(top[0])?.n : "—", c:com[i]??50, estado, aus:!!hoyAus};
+  });
+  $("bTarjetas").innerHTML = filas.map(f => `<div class="card"><div class="persona"><div class="av" style="background:${COLOR(f.i)}">${esc(f.b.i)}</div><div><b style="font-size:17px">${esc(f.b.n)}</b>${barberoOk(f.i)?"":` <span class="pill p-cancelado">Inhabilitado</span>`}<div class="estado-hoy" style="color:${f.aus?"var(--mal)":"var(--ok)"}">${f.estado}</div></div></div>
+    <div class="grid g2 mini" style="margin-top:14px;gap:10px"><div class="kpi"><small>Generó</small><b style="font-size:30px">${plata(f.ing)}</b></div><div class="kpi"><small>Le toca (${f.c} %)</small><b style="font-size:30px">${plata(f.ing*f.c/100)}</b></div>
+    <div class="kpi"><small>Turnos atendidos</small><b style="font-size:24px">${f.n}</b></div><div class="kpi"><small>No vinieron</small><b style="font-size:24px">${f.nv}</b></div></div>
+    <p class="sub" style="margin:10px 0 0">Lo que más hace: ${esc(f.top)} · Ticket promedio ${plata(f.n?f.ing/f.n:0)}</p></div>`).join("");
+  // liquidación
+  const tot = filas.reduce((a,f) => ({n:a.n+f.n, ing:a.ing+f.ing, p:a.p+f.ing*f.c/100}), {n:0,ing:0,p:0});
+  $("lSub").textContent = periodo===1 ? "Hoy" : `Últimos ${periodo} días, hasta hoy`;
+  $("lCuerpo").innerHTML = filas.map(f => `<tr><td>${f.b.n}</td><td class="n">${f.n}</td><td class="n">${plata(f.ing)}</td><td class="n"><input type="number" min="0" max="100" step="5" value="${f.c}" data-com="${f.i}" aria-label="Comisión de ${f.b.n}"> %</td><td class="n">${plata(f.ing*f.c/100)}</td><td class="n">${plata(f.ing-f.ing*f.c/100)}</td></tr>`).join("");
+  $("lPie").innerHTML = `<tr><td>Total</td><td class="n">${tot.n}</td><td class="n">${plata(tot.ing)}</td><td></td><td class="n">${plata(tot.p)}</td><td class="n">${plata(tot.ing-tot.p)}</td></tr>`;
+  $("lCopiar").onclick = () => { const txt = `Liquidación ${NEGOCIO.nombre} (${$("lSub").textContent})\n` + filas.map(f => `${f.b.n}: ${f.n} turnos, generó ${plata(f.ing)}, le toca ${plata(f.ing*f.c/100)} (${f.c} %)`).join("\n") + `\nQueda al local: ${plata(tot.ing-tot.p)}`;
+    navigator.clipboard?.writeText(txt).then(() => $("lMsg").textContent = "Copiada. Pegala en WhatsApp o donde la necesités.", () => $("lMsg").textContent = "No se pudo copiar en este navegador."); };
+  // ausencias
+  const prox = AUS.filter(a => a.fecha>=D_HOY).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  $("auLista").innerHTML = prox.length ? prox.map(a => { const n = T.filter(t => OCUPAN.includes(t.estado) && t.estado!=="atendido" && t.fecha===a.fecha && (a.b===0||t.b===a.b) && t.min < a.hasta && t.min+durTurno(t) > a.desde).length;
+    return `<tr><td>${fechaTxt(a.fecha)}</td><td>${a.b ? BARBEROS[a.b].n : "Todo el local"}</td><td>${fmtHora(a.desde)} a ${fmtHora(a.hasta)}</td><td>${esc(a.motivo||"—")}</td><td>${n ? `<button class="btn chico rojo" data-ir="agenda">${n} por mover</button>` : "Ninguno"}</td><td><button class="btn chico" data-quitar="${a.id}">Quitar</button></td></tr>`; }).join("") : `<tr><td colspan="6" style="color:var(--suave)">No hay ausencias registradas.</td></tr>`;
+}
+document.addEventListener("input", e => { const c = e.target.closest("[data-com]"); if(!c) return; const v = Math.max(0, Math.min(100, +c.value||0)), com = comisiones(); com[c.dataset.com] = v; guardar("comisiones", com); clearTimeout(window._c); window._c = setTimeout(pintarBarberos, 500); });
+const slots = [...Array(27)].map((_,i) => 480 + i*30);
+$("auD").innerHTML = slots.map(m => `<option value="${m}" ${m===540?"selected":""}>${fmtHora(m)}</option>`).join("");
+$("auH").innerHTML = slots.map(m => `<option value="${m}" ${m===720?"selected":""}>${fmtHora(m)}</option>`).join("");
+$("auF").value = D_HOY; $("auF").min = D_HOY;
+$("auT").onchange = () => { $("auDL").hidden = $("auHL").hidden = $("auT").value==="dia"; };
+$("fAus").onsubmit = e => {
+  e.preventDefault();
+  const f = $("auF").value, [a,c] = HORARIO[new Date(f+"T12:00").getDay()], dia = $("auT").value==="dia";
+  const desde = dia ? a : +$("auD").value, hasta = dia ? c : +$("auH").value;
+  if(hasta<=desde){ $("auMsg").textContent = "La hora final tiene que ser después de la inicial."; return; }
+  const l = leerAusencias(); l.push({id:"a"+Date.now(), b:+$("auB").value, fecha:f, desde, hasta, motivo:$("auM").value.trim()}); guardar("ausencias", l); recargar();
+  const n = T.filter(problema).length;
+  $("auMsg").textContent = n ? `Listo. Hay ${n} turno${n>1?"s":""} que mover: están arriba en Agenda.` : "Listo. No hay turnos afectados y la página ya no ofrece esas horas.";
+  pintarTodo();
+};
+document.addEventListener("click", e => { const q = e.target.closest("[data-quitar]"); if(!q) return; guardar("ausencias", leerAusencias().filter(a => a.id!==q.dataset.quitar)); recargar(); pintarTodo(); });
+
+// ===== CLIENTES =====
+const PAG = {};
+function paginar(clave, lista, porPag){
+  const total = Math.max(1, Math.ceil(lista.length/porPag)); PAG[clave] = Math.min(Math.max(1, PAG[clave]||1), total);
+  const p = PAG[clave], desde = Math.max(1, Math.min(p-2, total-4)), nums = [];
+  for(let k=desde; k<=Math.min(total, desde+4); k++) nums.push(k);
+  const html = total>1 ? `<nav class="pager" data-pag="${clave}" aria-label="Páginas"><button data-p="${p-1}" ${p===1?"disabled":""} aria-label="Página anterior">‹</button>${nums.map(k => `<button data-p="${k}" ${k===p?'aria-current="page"':""}>${k}</button>`).join("")}<button data-p="${p+1}" ${p===total?"disabled":""} aria-label="Página siguiente">›</button><span>${(p-1)*porPag+1}–${Math.min(p*porPag, lista.length)} de ${lista.length}</span></nav>` : "";
+  return {items:lista.slice((p-1)*porPag, p*porPag), html};
+}
+document.addEventListener("click", e => { const b = e.target.closest(".pager button"); if(!b || b.disabled) return; const k = b.closest(".pager").dataset.pag; PAG[k] = +b.dataset.p; if(k==="prob"||k==="pend") pintarAgenda(); else pintarClientes(); });
+const hace = f => Math.round((D_AHORA - new Date(f+"T12:00"))/864e5);
+let CLIENTES = [];
+function pintarClientes(){
+  const por = {};
+  T.filter(t => t.estado==="atendido").forEach(t => { const c = por[t.n] ||= {n:t.n, v:0, g:0, ult:"", pri:"9999", bs:{}}; c.v++; c.g += t.total; if(t.fecha>c.ult) c.ult = t.fecha; if(t.fecha<c.pri) c.pri = t.fecha; c.bs[t.b] = (c.bs[t.b]||0)+1; });
+  CLIENTES = Object.values(por).map(c => ({...c, fav:+Object.entries(c.bs).sort((a,b)=>b[1]-a[1])[0][0]}));
+  const desde = ymd(masDias(D_AHORA,-periodo+1));
+  const activos = CLIENTES.filter(c => c.ult>=desde), nuevos = CLIENTES.filter(c => c.pri>=desde), fieles = CLIENTES.filter(c => c.v>=3);
+  const volvieron = activos.length ? activos.filter(c => c.pri<desde).length/activos.length : 0;
+  $("cKpis").innerHTML = `<div class="card kpi"><small>Clientes atendidos</small><b>${activos.length}</b></div><div class="card kpi"><small>Nuevos</small><b>${nuevos.length}</b></div><div class="card kpi"><small>Ya habían venido</small><b>${pct(volvieron)}</b></div><div class="card kpi"><small>Vienen seguido (3+ visitas)</small><b>${fieles.length}</b></div>`;
+  const perdidos = CLIENTES.filter(c => c.v>=2 && hace(c.ult)>=21).sort((a,b) => b.v-a.v), pp = paginar("perdidos", perdidos, 5);
+  $("cPerdidos").innerHTML = perdidos.length ? pp.items.map(c => `<div class="hueco"><div class="q"><b>${esc(c.n)}</b><p>${c.v} visitas · última hace ${hace(c.ult)} días · con ${esc(nombreB(c.fav)||"—")}</p></div><a class="btn chico" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Hola ${c.n.split(" ")[0]}, hace rato no te vemos por ${NEGOCIO.nombre}. ¿Te apartamos turno esta semana?`)}">Escribirle</a></div>`).join("") + pp.html : `<p class="vacio">Nadie lleva tanto tiempo sin venir.</p>`;
+  pintarTablaClientes();
+}
+function pintarTablaClientes(){
+  const q = $("cBuscar").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""), o = $("cOrden").value;
+  const lista = CLIENTES.filter(c => !q || c.n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q))
+    .sort((a,b) => o==="v" ? b.v-a.v : o==="g" ? b.g-a.g : o==="u" ? b.ult.localeCompare(a.ult) : a.n.localeCompare(b.n,"es"));
+  const pg = paginar("clientes", lista, 10);
+  $("cCuenta").textContent = `${CLIENTES.length} clientes en los últimos 60 días` + (q ? ` · ${lista.length} con "${$("cBuscar").value.trim()}"` : "");
+  $("cTabla").innerHTML = pg.items.length ? pg.items.map(c => `<tr class="cl-fila"><td><b>${esc(c.n)}</b></td><td class="n">${c.v}</td><td class="n" data-dueno>${plata(c.g)}</td><td>hace ${hace(c.ult)} días</td><td><span class="swatch" style="background:${COLOR(c.fav)}"></span>${esc(nombreB(c.fav)||"—")}</td><td class="n"><a class="btn chico" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Hola ${c.n.split(" ")[0]}, te escribimos de ${NEGOCIO.nombre}.`)}">Escribirle</a></td></tr>`).join("")
+    : `<tr><td colspan="6" style="color:var(--suave);text-align:center;padding:20px">Nadie con ese nombre.</td></tr>`;
+  $("cPager").innerHTML = pg.html.replace('data-pag="clientes"','data-pag="clientes" data-tabla');
+}
+$("cBuscar").addEventListener("input", () => { PAG.clientes = 1; pintarTablaClientes(); });
+$("cOrden").addEventListener("change", () => { PAG.clientes = 1; pintarTablaClientes(); });
+
+// ===== EQUIPO =====
+const COLORES_B = [["#c9352a","Rojo"],["#2d5da6","Azul"],["#1f7a4d","Verde"],["#b8892d","Dorado"],["#6b3fa0","Morado"],["#d1661d","Naranja"],["#0f7c86","Turquesa"],["#4a4f57","Gris"]];
+function pintarEquipo(){
+  $("eqCuerpo").innerHTML = barberosVisibles().map(i => { const b = BARBEROS[i];
+    return `<tr data-bi="${i}"><td><span class="av" style="width:30px;height:30px;font-size:15px;display:inline-grid;vertical-align:middle;margin-right:8px;background:${b.c}">${esc(b.i)}</span><input type="text" class="nombre" value="${esc(b.n)}" maxlength="20" aria-label="Nombre"></td>
+      <td><input type="text" value="${esc(b.e||"")}" maxlength="30" aria-label="Especialidad"></td>
+      <td><select aria-label="Color">${COLORES_B.map(([c,n]) => `<option value="${c}" ${c===b.c?"selected":""}>${n}</option>`).join("")}</select></td>
+      <td><label class="switch"><input type="checkbox" ${b.activo!==false?"checked":""} aria-label="Trabajando"><span>${b.activo!==false?"Sí":"Inhabilitado"}</span></label></td>
+      <td class="n" style="white-space:nowrap"><button class="btn chico" data-eq="guardar">Guardar</button> <button class="btn chico peligro" data-eq="borrar">Eliminar</button></td></tr>`; }).join("");
+  $("bnColor").innerHTML = COLORES_B.map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
+  $("bnColor").value = COLORES_B.find(([c]) => !BARBEROS.some(b => b.c===c && !b.borrado))?.[0] || COLORES_B[0][0];
+}
+function guardarEquipo(msg){ guardar("barberos", BARBEROS); recargar(); llenarSelectsBarberos(); pintarTodo(); $("eqMsg").textContent = msg; }
+document.addEventListener("change", e => { const sw = e.target.closest("#eqCuerpo .switch input"); if(!sw) return;
+  const i = +sw.closest("tr").dataset.bi; BARBEROS[i].activo = sw.checked;
+  const n = T.filter(problema).length;
+  guardarEquipo(sw.checked ? `${BARBEROS[i].n} vuelve a recibir turnos.` : `${BARBEROS[i].n} quedó inhabilitado: la página ya no lo ofrece.` + (n ? ` Hay ${n} turno${n>1?"s":""} por mover en Agenda.` : "")); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-eq]"); if(!b) return;
+  const tr = b.closest("tr"), i = +tr.dataset.bi, br = BARBEROS[i];
+  if(b.dataset.eq==="guardar"){ const [n,esp] = tr.querySelectorAll("input[type=text]"); const nom = n.value.trim(); if(!nom){ $("eqMsg").textContent = "El nombre no puede quedar vacío."; return; }
+    br.n = nom; br.e = esp.value.trim(); br.i = nom[0].toUpperCase(); br.c = tr.querySelector("select").value; guardarEquipo(`Guardado ${nom}.`); }
+  if(b.dataset.eq==="borrar"){
+    if(!b.classList.contains("seguro")){ b.classList.add("seguro"); b.textContent = "¿Seguro? Sí, eliminar"; return; }
+    if(barberosVisibles().length<=1){ $("eqMsg").textContent = "Tiene que quedar al menos un barbero."; return; }
+    br.borrado = true; br.activo = false; guardarEquipo(`${br.n} salió del equipo. Su historial se conserva en los números.`);
+  }
+});
+$("fBarbero").onsubmit = e => { e.preventDefault(); const n = $("bnNombre").value.trim(); if(!n) return;
+  BARBEROS.push({n, e:$("bnEsp").value.trim(), c:$("bnColor").value, i:n[0].toUpperCase(), activo:true});
+  const com = comisiones(); com[BARBEROS.length-1] = 50; guardar("comisiones", com);
+  $("fBarbero").reset(); guardarEquipo(`${n} ya está en el equipo y la página lo ofrece.`); };
+
+// ===== SERVICIOS =====
+const PARTES = {corte:"Corte",fade:"Degradado",nino:"Corte infantil",barba:"Barba",cejas:"Cejas",facial:"Limpieza facial"};
+function pintarServicios(){
+  const vend = {}; T.filter(t => enRango(t,30) && t.estado==="atendido").forEach(t => t.s.forEach(id => vend[id]=(vend[id]||0)+1));
+  const cats = [...new Set(["Cortes","Barba","Combos","Facial","Otros", ...SERVICIOS_TODOS.map(x => x.cat)])];
+  $("sCuerpo").innerHTML = SERVICIOS_TODOS.filter(x => !x.borrado).map(x => `<tr data-s="${x.id}"><td><input type="text" class="nombre" value="${esc(x.n)}" maxlength="40" aria-label="Nombre del servicio" style="width:190px"></td>
+    <td><select aria-label="Categoría">${cats.map(c => `<option ${c===x.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></td>
+    <td class="n"><input type="number" min="0" step="1000" value="${x.p}" aria-label="Precio"></td>
+    <td class="n"><input type="number" min="5" step="5" value="${x.m}" aria-label="Minutos" style="width:70px"></td>
+    <td><label class="switch"><input type="checkbox" ${x.activo?"checked":""} aria-label="Se ofrece"><span>${x.activo?"Sí":"Pausado"}</span></label></td>
+    <td class="n">${vend[x.id]||0}</td>
+    <td class="n"><button class="btn chico peligro" data-borrar-s="${x.id}">Eliminar</button></td></tr>`).join("");
+  $("snCat").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
+  $("snInc").innerHTML = Object.entries(PARTES).map(([k,v]) => `<label><input type="checkbox" value="${k}">${v}</label>`).join("");
+}
+function leerFilasServicios(){
+  document.querySelectorAll("#sCuerpo tr").forEach(tr => { const x = SERVICIOS_TODOS.find(y => y.id===tr.dataset.s), [n,p,m,a] = tr.querySelectorAll("input");
+    x.n = n.value.trim() || x.n; x.cat = tr.querySelector("select").value; x.p = Math.max(0, +p.value||0); x.m = Math.max(5, +m.value||5); x.activo = a.checked; });
+}
+function guardarServicios(msg){ guardar("servicios", SERVICIOS_TODOS); rehacerServicios(); llenarSelectsBarberos(); pintarTodo(); $("sMsg").textContent = msg; }
+$("sGuardar").onclick = () => { leerFilasServicios(); guardarServicios("Guardado. Recargá la página del cliente para ver los cambios."); };
+$("sRestaurar").onclick = () => { try { localStorage.removeItem("servicios"); } catch(e) {} location.reload(); };
+document.addEventListener("change", e => { const sw = e.target.closest("#sCuerpo .switch input"); if(sw) sw.nextElementSibling.textContent = sw.checked ? "Sí" : "Pausado"; });
+document.addEventListener("click", e => { const b = e.target.closest("[data-borrar-s]"); if(!b) return;
+  if(!b.classList.contains("seguro")){ b.classList.add("seguro"); b.textContent = "¿Seguro?"; return; }
+  leerFilasServicios(); const x = SERVICIOS_TODOS.find(y => y.id===b.dataset.borrarS); x.borrado = true; x.activo = false;
+  guardarServicios(`Eliminado "${x.n}". Los turnos que ya lo tenían lo siguen mostrando.`); });
+$("fServ").onsubmit = e => { e.preventDefault(); leerFilasServicios();
+  const id = "s" + Date.now(), inc = [...document.querySelectorAll("#snInc input:checked")].map(i => i.value);
+  SERVICIOS_TODOS.push({id, cat:$("snCat").value, n:$("snNombre").value.trim(), d:$("snDesc").value.trim(), p:Math.max(0,+$("snPrecio").value||0), m:Math.max(5,+$("snMin").value||5), inc: inc.length ? inc : [id], activo:true});
+  $("fServ").reset(); guardarServicios(""); $("snMsg").textContent = "Servicio agregado. Ya aparece en la página del cliente."; };
+
+// ===== MI NEGOCIO =====
+let BORRADOR = null;
+function pintarNegocio(){
+  BORRADOR = BORRADOR || {...NEGOCIO, detalles:[...(NEGOCIO.detalles||[])], horario:JSON.parse(JSON.stringify(HORARIO))};
+  const B = BORRADOR;
+  [["ngNombre","nombre"],["ngLema","lema"],["ngBarrio","barrio"],["ngWa","whatsapp"],["ngIg","instagram"],["ngDir","direccion"],["ngRef","referencia"],["ngMapa","mapa"]].forEach(([id,k]) => { if(document.activeElement!==$(id)) $(id).value = B[k]||""; });
+  $("ngPaletas").innerHTML = Object.entries(PALETAS).map(([k,p]) => `<button type="button" class="paleta" role="radio" aria-checked="${k===B.paleta}" data-pal="${k}"><div class="muestra" style="background:${p.tinta}"><i style="background:${p.acento}"></i><i style="background:${p.segundo}"></i><i style="background:${p.fondo}"></i></div><span>${p.n}</span></button>`).join("");
+  const opciones = [...new Set([...DETALLES_OPC, ...B.detalles])];
+  $("ngDetalles").innerHTML = opciones.map(d => `<label><input type="checkbox" value="${esc(d)}" ${B.detalles.includes(d)?"checked":""}>${esc(d)}</label>`).join("");
+  const nombres = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"], horas = [...Array(33)].map((_,k) => 360 + k*30);
+  const sel = (d,j) => `<select data-hd="${d}" data-hj="${j}" aria-label="${j?"Cierra":"Abre"} el ${nombres[d]}">${horas.map(m => `<option value="${m}" ${m===B.horario[d][j]?"selected":""}>${fmtHora(m)}</option>`).join("")}</select>`;
+  $("ngHorario").innerHTML = [1,2,3,4,5,6,0].map(d => { const cerr = B.horario[d][0]===B.horario[d][1];
+    return `<tr><td><b>${nombres[d]}</b></td><td>${cerr ? `<span style="color:var(--suave)">Cerrado</span>` : sel(d,0) + " a " + sel(d,1)}</td><td class="n"><label class="switch"><input type="checkbox" data-abre="${d}" ${cerr?"":"checked"}><span>${cerr?"Cerrado":"Abre"}</span></label></td></tr>`; }).join("");
+  pintarPrevia();
+}
+function pintarPrevia(){
+  const B = BORRADOR, p = PALETAS[B.paleta] || PALETAS.clasica, nombre = esc(B.nombre||"Tu barbería").replace(/^barber[ií]a\s+|\s+barber[ií]a$/i,"");
+  $("ngPrevia").innerHTML = `<div class="mini-hero" style="background:${p.tinta}"><div class="in">
+      <div class="ey" style="color:color-mix(in srgb,${p.acento} 55%,#fff)">${esc(B.barrio||"")}</div>
+      <h3>${nombre}<em>Barbería</em></h3><p>${esc(B.lema||"")}</p>
+      <ul>${B.detalles.slice(0,6).map(d => `<li>✓ ${esc(d)}</li>`).join("")}</ul>
+      <span class="bt" style="background:${p.acento}">Pedir turno</span></div>
+      <div class="cin" style="background:${p.acento}">${esc(SERVICIOS.filter(x => x.cat!=="Combos").map(x => x.n.toUpperCase()).join(" · "))}</div>
+      <div class="ub" style="background:${p.fondo}"><b>${esc(B.direccion||"Dirección")}</b><br><span style="color:var(--suave)">${esc(B.referencia||"")}</span></div></div>`;
+}
+document.addEventListener("input", e => { const el = e.target.closest("#v-negocio .campos input"); if(!el || !BORRADOR) return;
+  const k = {ngNombre:"nombre",ngLema:"lema",ngBarrio:"barrio",ngWa:"whatsapp",ngIg:"instagram",ngDir:"direccion",ngRef:"referencia",ngMapa:"mapa"}[el.id];
+  BORRADOR[k] = k==="whatsapp" ? el.value.replace(/\D/g,"") : el.value; if(k==="whatsapp") el.value = BORRADOR[k]; pintarPrevia(); $("ngMsg").textContent = "Hay cambios sin guardar."; });
+document.addEventListener("click", e => { const p = e.target.closest("[data-pal]"); if(!p) return; BORRADOR.paleta = p.dataset.pal; pintarNegocio(); $("ngMsg").textContent = "Hay cambios sin guardar."; });
+document.addEventListener("change", e => {
+  const d = e.target.closest("#ngDetalles input");
+  if(d){ const l = BORRADOR.detalles; if(d.checked){ if(l.length>=6){ d.checked = false; $("ngMsg").textContent = "Máximo 6 detalles: quitá uno para poner otro."; return; } l.push(d.value); } else l.splice(l.indexOf(d.value),1); pintarPrevia(); $("ngMsg").textContent = "Hay cambios sin guardar."; return; }
+  const h = e.target.closest("[data-hd]"); if(h){ BORRADOR.horario[h.dataset.hd][h.dataset.hj] = +h.value; $("ngMsg").textContent = "Hay cambios sin guardar."; return; }
+  const a = e.target.closest("[data-abre]"); if(a){ const k = a.dataset.abre; BORRADOR.horario[k] = a.checked ? [540, 1140] : [0,0]; pintarNegocio(); $("ngMsg").textContent = "Hay cambios sin guardar."; }
+});
+$("fDetalle").onsubmit = e => { e.preventDefault(); const v = $("ngOtro").value.trim(); if(!v) return;
+  if(BORRADOR.detalles.length>=6){ $("ngMsg").textContent = "Máximo 6 detalles: quitá uno para poner otro."; return; }
+  if(!BORRADOR.detalles.includes(v)) BORRADOR.detalles.push(v); $("ngOtro").value = ""; pintarNegocio(); };
+$("ngGuardar").onclick = () => {
+  const B = BORRADOR, malo = Object.entries(B.horario).find(([d,[a,c]]) => a!==c && c<=a);
+  if(malo){ $("ngMsg").textContent = "Revisá el horario: la hora de cierre tiene que ser después de la de apertura."; return; }
+  if(B.mapa && !/^https:\/\//.test(B.mapa)){ $("ngMsg").textContent = "El enlace de Google Maps tiene que empezar por https://"; return; }
+  const {horario, ...neg} = B; neg.nombre = (neg.nombre||"").trim() || "Mi barbería";
+  guardar("negocio", neg); guardar("horario", horario); Object.assign(NEGOCIO, neg); Object.assign(HORARIO, horario);
+  $("marcaN").textContent = NEGOCIO.nombre.replace(/^barber[ií]a\s+|\s+barber[ií]a$/i,""); recargar(); pintarTodo();
+  $("ngMsg").textContent = "Guardado. Abrí o recargá tu página para verlo.";
+};
+
+// ===== LLEGÓ SIN TURNO =====
+function pintarLlego(){
+  if(!$("lServ").options.length) $("lServ").innerHTML = SERVICIOS.map(x => `<option value="${x.id}">${esc(x.n)} · ${x.m} min</option>`).join("");
+  const x = servicio($("lServ").value) || SERVICIOS[0], [a,c] = HORARIO[D_AHORA.getDay()], desde = Math.max(a, Math.ceil(D_MIN/5)*5);
+  const ops = barberosVisibles().filter(barberoOk).map(b => { for(let m=desde; m+x.m<=c; m+=5) if(libre(T,b,D_HOY,m,x.m)) return {b, m}; return {b, m:null}; });
+  const hay = ops.filter(o => o.m!==null).sort((p,q) => p.m-q.m);
+  $("lOpciones").innerHTML = hay.length ? hay.map(o => { const espera = o.m - D_MIN;
+      return `<div class="opcion"><span class="av" style="width:34px;height:34px;font-size:16px;background:${COLOR(o.b)}">${esc(BARBEROS[o.b].i)}</span><div><b>${esc(BARBEROS[o.b].n)}</b><small>${espera<=5 ? `<span class="ya">Lo atiende ya</span>` : `A las ${fmtHora(o.m)} · espera ${espera>=60 ? Math.floor(espera/60)+" h "+(espera%60)+" min" : espera+" min"}`}</small></div><button class="btn chico negro" data-pasar="${o.b}" data-m="${o.m}">${espera<=5 ? "Pasar" : "Apartar"}</button></div>`; }).join("")
+    : `<p class="vacio" style="margin:0">${D_MIN>=c || a===c ? "El local ya cerró por hoy." : "Hoy ya no hay espacio para este servicio."} <button class="btn chico" data-ir="hoy" onclick="document.getElementById('eNombre').value=document.getElementById('lNombre').value;document.getElementById('eNombre').focus()">Anotarlo en lista de espera</button></p>`;
+}
+$("lServ").addEventListener("change", pintarLlego);
+document.addEventListener("click", e => { const b = e.target.closest("[data-pasar]"); if(!b) return;
+  const x = servicio($("lServ").value), m = +b.dataset.m, bi = +b.dataset.pasar, l = leer("turnos_local", []);
+  l.push({id:"l"+Date.now(), fecha:D_HOY, min:m, s:[x.id], b:bi, n:$("lNombre").value.trim() || "Cliente sin turno", total:x.p, estado:"confirmado", origen:"local", log:[{t:Date.now(), txt:`Llegó sin turno. Lo atiende ${BARBEROS[bi].n} a las ${fmtHora(m)}`}]});
+  guardar("turnos_local", l); $("lNombre").value = ""; recargar(); pintarTodo();
+  $("lOpciones").insertAdjacentHTML("afterbegin", `<p class="msg" style="grid-column:1/-1;color:var(--ok);margin:0">Listo: queda en la agenda con ${esc(BARBEROS[bi].n)} a las ${fmtHora(m)}</p>`); });
+
+// ===== ROL =====
+const ROL = document.body.dataset.rol === "recepcion" ? "recepcion" : "dueno";
+function ponerRol(r){ document.body.classList.toggle("recepcion", r==="recepcion"); document.title = (r==="recepcion" ? "Recepción · " : "Panel · ") + NEGOCIO.nombre;
+  document.querySelectorAll("[data-rol]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rol===r));
+  $("marcaRol").textContent = r==="recepcion" ? "Recepción" : "Panel del dueño";
+  const v = location.hash.slice(1); if(r==="recepcion" && !["hoy","agenda","clientes"].includes(v)) ir("hoy"); }
+
+function pintarTodo(){
+  document.querySelectorAll(".periodo button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.p===periodo));
+  const n = T.filter(t => t.estado==="pendiente" && t.fecha>=D_HOY).length + T.filter(problema).length;
+  $("nPend").hidden = !n; $("nPend").textContent = n;
+  pintarHoy(); pintarLlego(); pintarResumen(); pintarAgenda(); pintarBarberos(); pintarEquipo(); pintarClientes(); pintarServicios(); pintarNegocio();
+}
+$("marcaN").textContent = NEGOCIO.nombre.replace(/^barber[ií]a\s+|\s+barber[ií]a$/i,"");
+llenarSelectsBarberos();
+pintarTodo();
+addEventListener("hashchange", () => vistas.includes(location.hash.slice(1)) && ir(location.hash.slice(1)));
+let _rz; addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(pintarResumen, 200); });
+ir(vistas.includes(location.hash.slice(1)) ? location.hash.slice(1) : "hoy");
+ponerRol(ROL);
+</script>
+</body>
+</html>
